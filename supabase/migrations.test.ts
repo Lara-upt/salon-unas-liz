@@ -1,0 +1,94 @@
+// Prueba el esquema y la función register_visit en un Postgres en memoria.
+import { PGlite } from "@electric-sql/pglite";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
+
+let pg: PGlite;
+let clientId: string;
+
+beforeAll(async () => {
+  pg = new PGlite({ extensions: { pgcrypto } });
+  const dir = join(__dirname, "migrations");
+  for (const f of readdirSync(dir).sort()) {
+    await pg.exec(readFileSync(join(dir, f), "utf8"));
+  }
+  const r = await pg.query<{ id: string }>(
+    "insert into clients (name, phone) values ('Ana', '528112345678') returning id",
+  );
+  clientId = r.rows[0].id;
+});
+
+const visit = (over: Record<string, unknown> = {}) => ({
+  client_id: clientId,
+  service_id: "",
+  appointment_id: "",
+  expected_stamps: 0,
+  price_cents: 30000,
+  paid_cents: 30000,
+  gift_card_id: "",
+  gift_card_used_cents: 0,
+  cashback_used_cents: 0,
+  cashback_consumption: [],
+  cashback_earned_cents: 1500,
+  cashback_expires_at: "2027-06-11T00:00:00Z",
+  is_free_loyalty: false,
+  new_loyalty_stamps: 1,
+  ...over,
+});
+
+describe("register_visit", () => {
+  it("registra visita, cashback y sello", async () => {
+    await pg.query("select register_visit($1)", [visit()]);
+    const c = await pg.query<{ loyalty_stamps: number; card_token: string }>(
+      "select loyalty_stamps, card_token from clients where id = $1",
+      [clientId],
+    );
+    expect(c.rows[0].loyalty_stamps).toBe(1);
+    expect(c.rows[0].card_token).toMatch(/^[a-f0-9]{24}$/);
+    const lots = await pg.query<{ remaining_cents: number }>("select remaining_cents from cashback_lots");
+    expect(lots.rows.map((r) => r.remaining_cents)).toEqual([1500]);
+  });
+
+  it("rechaza si los sellos cambiaron (doble registro)", async () => {
+    await expect(pg.query("select register_visit($1)", [visit({ expected_stamps: 0 })])).rejects.toThrow(
+      /sellos cambiaron/,
+    );
+  });
+
+  it("consume cashback y no deja usar de más", async () => {
+    const lot = (await pg.query<{ id: string }>("select id from cashback_lots")).rows[0].id;
+    await expect(
+      pg.query("select register_visit($1)", [
+        visit({ expected_stamps: 1, cashback_consumption: [{ lotId: lot, amountCents: 99999 }] }),
+      ]),
+    ).rejects.toThrow(/insuficiente/);
+    // La transacción se revierte: sigue en 1 sello.
+    const s = await pg.query<{ loyalty_stamps: number }>("select loyalty_stamps from clients");
+    expect(s.rows[0].loyalty_stamps).toBe(1);
+
+    await pg.query("select register_visit($1)", [
+      visit({ expected_stamps: 1, new_loyalty_stamps: 2, cashback_used_cents: 1000, cashback_consumption: [{ lotId: lot, amountCents: 1000 }] }),
+    ]);
+    const r = await pg.query<{ remaining_cents: number }>("select remaining_cents from cashback_lots where id = $1", [lot]);
+    expect(r.rows[0].remaining_cents).toBe(500);
+  });
+
+  it("descuenta gift card y la marca como usada", async () => {
+    const g = await pg.query<{ id: string }>(
+      "insert into gift_cards (code, amount_cents, balance_cents, buyer_name, recipient_name, expires_at) values ('LIZ-AAAA-BBBB', 30000, 30000, 'Sofía', 'Mari', now() + interval '1 year') returning id",
+    );
+    const id = g.rows[0].id;
+    await pg.query("select register_visit($1)", [
+      visit({ expected_stamps: 2, new_loyalty_stamps: 3, gift_card_id: id, gift_card_used_cents: 30000, paid_cents: 0, cashback_earned_cents: 0 }),
+    ]);
+    const r = await pg.query<{ status: string; balance_cents: number }>("select status, balance_cents from gift_cards where id = $1", [id]);
+    expect(r.rows[0]).toEqual({ status: "redeemed", balance_cents: 0 });
+    await expect(
+      pg.query("select register_visit($1)", [
+        visit({ expected_stamps: 3, new_loyalty_stamps: 4, gift_card_id: id, gift_card_used_cents: 100 }),
+      ]),
+    ).rejects.toThrow(/gift card/);
+  });
+});
