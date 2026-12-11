@@ -6,8 +6,9 @@ let client: SupabaseClient | null = null;
 /** Cliente de Supabase con la service key. Solo se usa en el servidor. */
 export function db(): SupabaseClient {
   if (!client) {
-    const url = process.env.SUPABASE_URL;
-    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
+    // La integración de Vercel con Supabase crea SUPABASE_SERVICE_ROLE_KEY o SUPABASE_SECRET_KEY.
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
     if (!url || !key) {
       throw new Error("Faltan SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en las variables de entorno.");
     }
