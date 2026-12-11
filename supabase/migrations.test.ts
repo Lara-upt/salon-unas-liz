@@ -92,3 +92,15 @@ describe("register_visit", () => {
     ).rejects.toThrow(/gift card/);
   });
 });
+
+describe("citas", () => {
+  it("no permite empalmes de citas activas", async () => {
+    const s = (await pg.query<{ id: string }>("select id from services limit 1")).rows[0].id;
+    const ins = (a: string, b: string, status = "booked") =>
+      pg.query("insert into appointments (client_id, service_id, starts_at, ends_at, status) values ($1,$2,$3,$4,$5)", [clientId, s, a, b, status]);
+    await ins("2027-01-02T16:00:00Z", "2027-01-02T17:00:00Z");
+    await expect(ins("2027-01-02T16:30:00Z", "2027-01-02T17:30:00Z")).rejects.toThrow(/no_overlap/);
+    await ins("2027-01-02T17:00:00Z", "2027-01-02T18:00:00Z"); // justo al terminar, sí
+    await ins("2027-01-02T16:30:00Z", "2027-01-02T17:30:00Z", "cancelled"); // canceladas no cuentan
+  });
+});

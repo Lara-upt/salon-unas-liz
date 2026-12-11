@@ -1,0 +1,62 @@
+// Página dinámica: lee la base de datos o la sesión en cada visita.
+export const instant = false;
+
+import { connection } from "next/server";
+import { ActionForm } from "@/components/action-form";
+import { getAvailability } from "@/lib/booking";
+import { getSettings, listServices } from "@/lib/salon";
+import { saveAvailabilityAction, saveServiceAction, saveSettingsAction } from "../actions";
+
+const DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+export default async function SettingsPage() {
+  await connection();
+  const [settings, rules, services] = await Promise.all([getSettings(), getAvailability(), listServices(false)]);
+
+  return (
+    <>
+      <section className="card">
+        <h2 className="mb-1 font-semibold">Horario de atención</h2>
+        <p className="mb-3 text-sm text-stone-500">El asistente de WhatsApp solo agenda dentro de este horario. Para bloquear un día suelto, ponlo como evento en tu Google Calendar.</p>
+        <ActionForm action={saveAvailabilityAction} submit="Guardar horario">
+          {DAYS.map((name, d) => {
+            const r = rules.find((x) => x.weekday === d);
+            return (
+              <div key={d} className="flex items-center gap-2 text-sm">
+                <label className="flex w-32 items-center gap-2"><input type="checkbox" name={`on_${d}`} defaultChecked={!!r} />{name}</label>
+                <input type="time" name={`start_${d}`} defaultValue={r?.start_time.slice(0, 5) ?? "10:00"} className="input w-28" />
+                <span>a</span>
+                <input type="time" name={`end_${d}`} defaultValue={r?.end_time.slice(0, 5) ?? "19:00"} className="input w-28" />
+              </div>
+            );
+          })}
+        </ActionForm>
+      </section>
+
+      <section className="card">
+        <h2 className="mb-3 font-semibold">Programa de lealtad</h2>
+        <ActionForm action={saveSettingsAction} submit="Guardar" className="grid gap-3 sm:grid-cols-3">
+          <div><label className="label" htmlFor="cp">Cashback (%)</label><input id="cp" name="cashbackPercent" type="number" step="0.5" defaultValue={settings.cashbackPercent} className="input" /></div>
+          <div><label className="label" htmlFor="cm">Vence en (meses)</label><input id="cm" name="cashbackMonths" type="number" defaultValue={settings.cashbackExpiryMonths} className="input" /></div>
+          <div><label className="label" htmlFor="lt">Cita gratis número</label><input id="lt" name="loyaltyTarget" type="number" defaultValue={settings.loyaltyTarget} className="input" /></div>
+        </ActionForm>
+      </section>
+
+      <section className="card">
+        <h2 className="mb-3 font-semibold">Servicios</h2>
+        <div className="flex flex-col gap-4">
+          {[...services, null].map((s) => (
+            <ActionForm key={s?.id ?? "new"} action={saveServiceAction} submit={s ? "Guardar" : "Agregar servicio"} className="grid items-end gap-2 border-b border-rose-50 pb-4 sm:grid-cols-6">
+              <input type="hidden" name="id" value={s?.id ?? ""} />
+              <div className="sm:col-span-2"><label className="label">Nombre</label><input name="name" defaultValue={s?.name} className="input" /></div>
+              <div><label className="label">Precio ($)</label><input name="price" inputMode="decimal" defaultValue={s ? s.price_cents / 100 : ""} className="input" /></div>
+              <div><label className="label">Minutos</label><input name="duration" type="number" defaultValue={s?.duration_min ?? 60} className="input" /></div>
+              <div><label className="label">Recordar a los (días)</label><input name="maintenance" type="number" defaultValue={s?.maintenance_days ?? ""} className="input" /></div>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={s?.active ?? true} />Activo</label>
+            </ActionForm>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
