@@ -17,7 +17,7 @@ export function db(): SupabaseClient {
 }
 
 /** Lanza el error de Supabase si lo hay y devuelve los datos. */
-export function must<T>(res: { data: T | null; error: { message: string } | null }): T {
+export function must<T>(res: { data: T; error: { message: string } | null }): NonNullable<T> {
   if (res.error) throw new Error(res.error.message);
-  return res.data as T;
+  return res.data as NonNullable<T>;
 }
