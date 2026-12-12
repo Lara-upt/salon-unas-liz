@@ -13,8 +13,9 @@ import { cardUrl, qrDataUrl } from "@/lib/urls";
 export const metadata: Metadata = { title: "Mi tarjeta · Uñas Liz", robots: { index: false } };
 
 // Página pública de la clienta: se abre desde el link o el QR, sin app.
-export default async function CardPage({ params }: PageProps<"/tarjeta/[token]">) {
+export default async function CardPage({ params, searchParams }: PageProps<"/tarjeta/[token]">) {
   const { token } = await params;
+  const nueva = (await searchParams).nueva === "1";
   const client = await getClientByToken(token);
   if (!client) notFound();
   const [summary, owner, qr] = await Promise.all([
@@ -28,6 +29,11 @@ export default async function CardPage({ params }: PageProps<"/tarjeta/[token]">
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-4 p-5">
+      {nueva && (
+        <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
+          ¡Listo! Esta es tu tarjeta. Guarda este link o agrégalo a tu pantalla de inicio (menú del navegador → “Agregar a inicio”) para verla cuando quieras.
+        </p>
+      )}
       {owner && (
         <Link href={`/panel/clientas/${client.id}`} className="btn">Registrar visita de {firstName}</Link>
       )}
