@@ -23,7 +23,7 @@ export default async function GiftPage({ params }: PageProps<"/regalo/[code]">) 
         <p className="text-5xl">🎁</p>
         <h1 className="mt-2 text-2xl font-semibold">¡{gift.recipient_name}, tienes un regalo!</h1>
         <p className="mt-1 opacity-90">De parte de {gift.buyer_name}</p>
-        <p className="mt-4 text-xl font-semibold">{service ? service.name : formatMoney(gift.amount_cents)}</p>
+        <p className="mt-4 text-xl font-semibold">{gift.description ?? (service ? service.name : formatMoney(gift.amount_cents))}</p>
         <p className="text-sm opacity-90">en {settings.salonName}</p>
       </section>
       {gift.message && <blockquote className="card italic text-stone-700">“{gift.message}”</blockquote>}
@@ -34,7 +34,7 @@ export default async function GiftPage({ params }: PageProps<"/regalo/[code]">) 
             <img src={qr} alt="QR del regalo" className="w-40" />
             <p className="font-mono text-lg tracking-wider">{gift.code}</p>
             <p className="text-sm text-stone-600">
-              Saldo {formatMoney(gift.balance_cents)} · válida hasta el{" "}
+              {gift.amount_cents > 0 && `Valor ${formatMoney(gift.amount_cents)} · `}válida hasta el{" "}
               {new Date(gift.expires_at).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: settings.timezone })}
             </p>
             <p className="text-xs text-stone-500">Agenda por WhatsApp y muestra este código en el salón.</p>

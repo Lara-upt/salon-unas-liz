@@ -11,7 +11,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
       <header className="print:hidden flex flex-wrap items-center gap-4 border-b border-rose-100 bg-white px-5 py-3">
         <Link href="/panel" className="text-lg font-semibold text-rose-700">Uñas Liz</Link>
-        <nav className="flex gap-4 text-sm">
+        <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <Link href="/panel/agenda" className="hover:text-rose-700">Agenda</Link>
           <Link href="/panel" className="hover:text-rose-700">Clientas</Link>
           <Link href="/panel/gift-cards" className="hover:text-rose-700">Gift cards</Link>

@@ -2,11 +2,9 @@
 export const instant = false;
 
 import Link from "next/link";
-import { ActionForm } from "@/components/action-form";
 import { formatBirthday } from "@/lib/rules";
 import { birthdaysInMonth, getSettings, listClients, recentQrSignups } from "@/lib/salon";
 import { localDateKey, zonedParts } from "@/lib/time";
-import { createClientAction } from "./actions";
 
 export default async function ClientsPage({ searchParams }: PageProps<"/panel">) {
   const q = (await searchParams).q;
@@ -16,7 +14,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/panel">)
   const month = zonedParts(now, settings.timezone).month;
   const todayMd = localDateKey(now, settings.timezone).slice(5);
   const [clients, signups, birthdays] = await Promise.all([
-    listClients(search),
+    search ? listClients(search) : Promise.resolve([]),
     recentQrSignups(14),
     birthdaysInMonth(month),
   ]);
@@ -24,6 +22,29 @@ export default async function ClientsPage({ searchParams }: PageProps<"/panel">)
     new Date(iso).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: settings.timezone });
   return (
     <>
+      <section className="card">
+        <h2 className="mb-3 font-semibold">🔎 Buscar clienta</h2>
+        <form className="mb-4 flex gap-2">
+          <input name="q" defaultValue={search} placeholder="Nombre o teléfono" className="input" autoFocus />
+          <button className="btn-secondary">Buscar</button>
+        </form>
+        {!search ? (
+          <p className="text-sm text-stone-500">Escribe el nombre o el teléfono. Las clientas se registran solas con el QR del salón.</p>
+        ) : clients.length === 0 ? (
+          <p className="text-sm text-stone-500">No encontré ninguna clienta con “{search}”.</p>
+        ) : (
+          <ul className="divide-y divide-rose-50">
+            {clients.map((c) => (
+              <li key={c.id}>
+                <Link href={`/panel/clientas/${c.id}`} className="flex items-center justify-between py-3 hover:text-rose-700">
+                  <span>{c.name}</span>
+                  <span className="text-sm text-stone-500">{c.loyalty_stamps} sellos · {c.phone.slice(2)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <section className="card">
         <h2 className="mb-1 font-semibold">📲 Nuevas por QR</h2>
         <p className="mb-3 text-sm text-stone-500">Clientas que se registraron escaneando el QR del salón (últimos 14 días).</p>
@@ -64,35 +85,6 @@ export default async function ClientsPage({ searchParams }: PageProps<"/panel">)
         </section>
       )}
 
-      <section className="card">
-        <h2 className="mb-3 font-semibold">Nueva clienta</h2>
-        <ActionForm action={createClientAction} submit="Guardar y abrir" className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
-          <div><label className="label" htmlFor="name">Nombre</label><input id="name" name="name" className="input" required /></div>
-          <div><label className="label" htmlFor="phone">WhatsApp (10 dígitos)</label><input id="phone" name="phone" inputMode="tel" className="input" required /></div>
-          <div><label className="label" htmlFor="birthday">Cumpleaños</label><input id="birthday" name="birthday" type="date" className="input" /></div>
-        </ActionForm>
-      </section>
-
-      <section className="card">
-        <form className="mb-4 flex gap-2">
-          <input name="q" defaultValue={search} placeholder="Buscar por nombre o teléfono" className="input" />
-          <button className="btn-secondary">Buscar</button>
-        </form>
-        {clients.length === 0 ? (
-          <p className="text-sm text-stone-500">No hay clientas todavía.</p>
-        ) : (
-          <ul className="divide-y divide-rose-50">
-            {clients.map((c) => (
-              <li key={c.id}>
-                <Link href={`/panel/clientas/${c.id}`} className="flex items-center justify-between py-3 hover:text-rose-700">
-                  <span>{c.name}</span>
-                  <span className="text-sm text-stone-500">{c.loyalty_stamps} sellos · {c.phone.slice(2)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
     </>
   );
 }

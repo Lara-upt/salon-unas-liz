@@ -1,6 +1,6 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
-import { bookAppointment, cancelAppointment, findSlots, upcomingForClient } from "./booking";
+import { bookAppointment, cancelAppointment, findSlots, getAvailability, upcomingForClient } from "./booking";
 import { db, must } from "./db";
 import { RuleError, formatMoney, loyaltyRewardAvailable, normalizePhone } from "./rules";
 import { findGiftCard, getClientByPhone, getClientSummary, getSettings, listServices } from "./salon";
@@ -18,6 +18,12 @@ const tools: Anthropic.Beta.BetaTool[] = [
   {
     name: "ver_servicios",
     description: "Lista los servicios del salón con su id, precio y duración.",
+    strict: true,
+    input_schema: { type: "object", properties: {}, required: [], additionalProperties: false },
+  },
+  {
+    name: "horario_de_atencion",
+    description: "Días y horas en que el salón atiende normalmente (no indica qué horarios están libres).",
     strict: true,
     input_schema: { type: "object", properties: {}, required: [], additionalProperties: false },
   },
@@ -99,6 +105,12 @@ async function runTool(name: string, input: Record<string, unknown>, phone: stri
         services.map((s) => ({ id: s.id, nombre: s.name, precio: formatMoney(s.price_cents), duracion_min: s.duration_min })),
       );
     }
+    case "horario_de_atencion": {
+      const days = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+      const rules = await getAvailability();
+      if (rules.length === 0) return "La dueña aún no ha configurado su horario de atención.";
+      return rules.map((r) => `${days[r.weekday]}: ${r.start_time.slice(0, 5)} a ${r.end_time.slice(0, 5)}`).join("\n");
+    }
     case "ver_horarios": {
       const dias = Math.min(Math.max(Number(input.dias) || 7, 1), 14);
       let from = new Date();
@@ -175,16 +187,19 @@ Cómo escribir:
 - Español de México, cálido y breve, como un mensaje de WhatsApp. Máximo 2 o 3 frases cortas, con algún emoji ocasional (💅✨).
 - Sin markdown: nada de **negritas**, encabezados ni tablas. Para listas de horarios usa líneas cortas.
 
+Tu prioridad es que no se pierda ninguna cita. Contestas a cualquier hora, también de noche, en fin de semana o en días que el salón no abre: siempre ofrece los días y horarios disponibles más cercanos.
+
 Qué puedes hacer:
-- Informar servicios y precios (usa ver_servicios; nunca inventes precios).
-- Agendar: averigua el servicio, busca horarios con ver_horarios y ofrece 3 o 4 opciones. Cuando la clienta elija, confirma servicio, día y hora y pide su nombre si no lo sabes; luego usa agendar_cita con el valor "inicio" exacto.
+- Informar servicios y precios (usa ver_servicios; nunca inventes precios) y el horario de atención (horario_de_atencion).
+- Agendar: en cuanto la clienta muestre interés en una cita, averigua el servicio (si no lo dice, pregúntalo en la misma respuesta en que ya le muestras disponibilidad), busca con ver_horarios y ofrece de inmediato 3 o 4 opciones concretas de día y hora. Si pide un día sin espacio, ofrece las opciones más cercanas. Cuando elija, confirma servicio, día y hora y pide su nombre si no lo sabes; luego usa agendar_cita con el valor "inicio" exacto.
 - Consultar o cancelar sus citas (mis_citas, cancelar_cita). Para cambiar una cita: agenda la nueva y después cancela la anterior.
-- Consultar su saldo de cashback y su tarjeta de fidelidad (mi_saldo) y gift cards (consultar_gift_card).
+- Consultar su saldo de cashback y su tarjeta de fidelidad (mi_saldo) y gift cards (consultar_gift_card). Si tiene una gift card, ayúdale a agendar para usarla.
 
 Programa de lealtad (explícalo si preguntan):
 - Cashback: ${cashbackPercent}% de lo que pagan en cada visita se guarda como saldo para usar en próximas visitas. Vence a los ${expiryMonths} meses.
 - Tarjeta de fidelidad con QR, sin app: cada visita suma un sello y la cita número ${loyaltyTarget} es gratis.
-- Gift cards: se compran en el salón para regalar un servicio.
+- Gift cards: se compran en el salón para regalar un servicio; a quien la recibe le llega por WhatsApp.
+- Las clientas nuevas obtienen su tarjeta escaneando el QR del salón.
 
 Límites:
 - Solo agenda en horarios que devuelva ver_horarios.

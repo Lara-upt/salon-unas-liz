@@ -52,7 +52,7 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
 
       <section className="card">
         <h2 className="mb-3 font-semibold">Registrar visita</h2>
-        <VisitForm clientId={client.id} services={services} rewardAvailable={reward} balanceCents={summary.balanceCents} />
+        <VisitForm clientId={client.id} services={services} rewardAvailable={reward} />
       </section>
 
       <section className="card flex flex-col items-center gap-3 text-center">
@@ -76,6 +76,7 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
                 <span>
                   {new Date(v.created_at).toLocaleDateString("es-MX", { timeZone: settings.timezone })} · {v.services?.name ?? "Servicio"}
                   {v.is_free_loyalty && " 🎁"}
+                  {v.notes && <span className="block text-xs text-stone-500">{v.notes}</span>}
                 </span>
                 <span className="text-stone-500">
                   pagó {formatMoney(v.paid_cents)}

@@ -3,7 +3,6 @@ import { randomBytes } from "node:crypto";
 import { db, must } from "./db";
 import {
   RuleError,
-  addMonths,
   cashbackBalance,
   generateGiftCardCode,
   normalizeGiftCardCode,
@@ -47,6 +46,8 @@ export type GiftCard = {
   recipient_name: string;
   recipient_phone: string | null;
   message: string | null;
+  description: string | null;
+  whatsapp_sent_at: string | null;
   status: "active" | "redeemed" | "cancelled";
   expires_at: string;
   created_at: string;
@@ -159,7 +160,7 @@ export async function getClientSummary(client: Client) {
     getCashbackLots(client.id),
     db()
       .from("visits")
-      .select("id, created_at, price_cents, paid_cents, cashback_earned_cents, cashback_used_cents, gift_card_used_cents, is_free_loyalty, services(name)")
+      .select("id, created_at, price_cents, paid_cents, cashback_earned_cents, cashback_used_cents, gift_card_used_cents, is_free_loyalty, notes, services(name)")
       .eq("client_id", client.id)
       .order("created_at", { ascending: false })
       .limit(20)
@@ -182,6 +183,7 @@ export async function getClientSummary(client: Client) {
       cashback_used_cents: number;
       gift_card_used_cents: number;
       is_free_loyalty: boolean;
+      notes: string | null;
       services: { name: string } | null;
     }>,
     settings,
@@ -199,21 +201,22 @@ export async function listGiftCards(): Promise<GiftCard[]> {
 }
 
 export async function createGiftCard(input: {
-  serviceId?: string;
+  description: string;
   amountCents?: number;
+  validUntil: Date;
   buyerName: string;
   buyerPhone?: string;
   recipientName: string;
-  recipientPhone?: string;
+  recipientPhone: string;
   message?: string;
 }): Promise<GiftCard> {
-  const settings = await getSettings();
-  let amount = input.amountCents ?? 0;
-  if (input.serviceId) {
-    const service = must(await db().from("services").select("*").eq("id", input.serviceId).single());
-    amount = service.price_cents;
-  }
-  if (!amount || amount <= 0) throw new RuleError("Elige un servicio o un monto para la gift card.");
+  const description = input.description.trim();
+  if (!description) throw new RuleError("Escribe qué se va a regalar.");
+  if (!input.buyerName.trim() || !input.recipientName.trim()) throw new RuleError("Escribe quién regala y para quién es.");
+  const recipientPhone = normalizePhone(input.recipientPhone);
+  if (recipientPhone.length !== 12) throw new RuleError("El WhatsApp de quien recibe debe tener 10 dígitos.");
+  if (input.validUntil <= new Date()) throw new RuleError("La fecha de vigencia debe ser futura.");
+  const amount = input.amountCents ?? 0;
 
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = generateGiftCardCode((n) => randomBytes(n));
@@ -221,15 +224,15 @@ export async function createGiftCard(input: {
       .from("gift_cards")
       .insert({
         code,
-        service_id: input.serviceId || null,
+        description,
         amount_cents: amount,
         balance_cents: amount,
         buyer_name: input.buyerName.trim(),
         buyer_phone: input.buyerPhone ? normalizePhone(input.buyerPhone) : null,
         recipient_name: input.recipientName.trim(),
-        recipient_phone: input.recipientPhone ? normalizePhone(input.recipientPhone) : null,
+        recipient_phone: recipientPhone,
         message: input.message?.trim() || null,
-        expires_at: addMonths(new Date(), settings.giftCardExpiryMonths).toISOString(),
+        expires_at: input.validUntil.toISOString(),
       })
       .select()
       .single();
@@ -237,6 +240,10 @@ export async function createGiftCard(input: {
     if (!res.error.message.includes("duplicate")) throw new Error(res.error.message);
   }
   throw new Error("No se pudo generar un código único, intenta de nuevo.");
+}
+
+export async function setGiftCardStatus(id: string, status: GiftCard["status"]) {
+  must(await db().from("gift_cards").update({ status }).eq("id", id));
 }
 
 export async function registerVisit(input: {
@@ -247,6 +254,7 @@ export async function registerVisit(input: {
   useLoyaltyReward: boolean;
   cashbackToUseCents: number;
   giftCardCode?: string;
+  notes?: string;
 }) {
   const client = await getClient(input.clientId);
   if (!client) throw new RuleError("Clienta no encontrada.");
@@ -295,6 +303,7 @@ export async function registerVisit(input: {
       },
     }),
   ) as string;
+  if (input.notes) await db().from("visits").update({ notes: input.notes }).eq("id", visitId);
 
   return { visitId, plan, client };
 }

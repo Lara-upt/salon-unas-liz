@@ -2,7 +2,9 @@ import "server-only";
 import QRCode from "qrcode";
 
 export function appUrl(path: string): string {
-  const base = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  // En Vercel, si no se configuró APP_URL, usamos el dominio de producción que Vercel nos da.
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const base = (process.env.APP_URL || (vercel ? `https://${vercel}` : "http://localhost:3000")).replace(/\/$/, "");
   return `${base}${path}`;
 }
 

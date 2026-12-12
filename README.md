@@ -4,7 +4,7 @@ Aplicación web para el salón con:
 
 - **Cashback**: 5 % de lo que paga cada clienta se guarda como saldo; vence a los 6 meses y se usa primero el que vence antes.
 - **Tarjeta de fidelidad con QR, sin app**: cada visita pagada suma un sello y la 6ª cita es gratis (la gratis no genera cashback).
-- **Gift cards**: se vende un servicio o un monto, se genera un código `LIZ-XXXX-XXXX` y una página de regalo para mandar por WhatsApp.
+- **Gift cards**: la manicurista escribe qué se regala y hasta cuándo es válido; a quien lo recibe le llega por WhatsApp con su página de regalo. Se marca como usada desde el panel.
 - **Asistente de WhatsApp con IA (Claude)**: contesta dudas, ofrece horarios libres, agenda y cancela citas, y consulta saldo y gift cards.
 - **Agenda con Google Calendar**: las citas aparecen en el calendario de la dueña y lo que ella bloquee ahí no se ofrece.
 - **Recordatorios automáticos**: un día antes de la cita y cuando toca el mantenimiento de las uñas.
@@ -50,6 +50,7 @@ Importa el repositorio en [vercel.com](https://vercel.com), carga las variables 
    - `recordatorio_cita`: `Hola {{1}} 💅 Te recordamos tu cita de {{2}} el {{3}} en Uñas Liz. Si no puedes venir, respóndenos por aquí.`
    - `recordatorio_mantenimiento`: `Hola {{1}} 💅 Ya toca el mantenimiento de tu {{2}}. Respóndenos para agendar tu cita. Para no recibir recordatorios escribe BAJA.`
    - `bienvenida`: `¡Hola {{1}}! 💅 Bienvenida a Uñas Liz. Aquí está tu tarjeta de fidelidad con tus sellos y tu cashback: {{2}}`
+   - `regalo`: `¡Hola {{1}}! 🎁 {{2}} te regaló en Uñas Liz: {{3}}. Válido hasta el {{4}}. Mira tu regalo y agenda aquí: {{5}}`
    - `feliz_cumpleanos`: `¡Feliz cumpleaños, {{1}}! 🎂💅 Todo el equipo de Uñas Liz te desea un día precioso. Te esperamos para consentirte.`
 
 ### 5. Google Calendar (gratis)

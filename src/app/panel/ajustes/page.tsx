@@ -17,7 +17,7 @@ export default async function SettingsPage() {
     <>
       <section className="card">
         <h2 className="mb-1 font-semibold">Horario de atención</h2>
-        <p className="mb-3 text-sm text-stone-500">El asistente de WhatsApp solo agenda dentro de este horario. Para bloquear un día suelto, ponlo como evento en tu Google Calendar.</p>
+        <p className="mb-3 text-sm text-stone-500">Este es el horario que el asistente de WhatsApp ofrece a las clientas, a cualquier hora que escriban. Solo agenda en espacios libres de este horario. Para bloquear un día suelto, ponlo como evento en tu Google Calendar.</p>
         <ActionForm action={saveAvailabilityAction} submit="Guardar horario">
           {DAYS.map((name, d) => {
             const r = rules.find((x) => x.weekday === d);

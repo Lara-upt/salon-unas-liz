@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
-import { RuleError, parseBirthday } from "@/lib/rules";
-import { createGiftCard, registerVisit, upsertClient } from "@/lib/salon";
+import { RuleError } from "@/lib/rules";
+import { createGiftCard, registerVisit } from "@/lib/salon";
 
 export type FormState = { error?: string; ok?: string } | null;
 
@@ -21,20 +21,6 @@ function friendly(e: unknown): string {
   return "Algo salió mal. Intenta de nuevo.";
 }
 
-export async function createClientAction(_: FormState, form: FormData): Promise<FormState> {
-  await requireOwner();
-  let id: string;
-  try {
-    const name = String(form.get("name") ?? "").trim();
-    if (!name) return { error: "Escribe el nombre." };
-    const birthday = parseBirthday(String(form.get("birthday") ?? ""));
-    id = (await upsertClient(name, String(form.get("phone") ?? ""), { birthday, source: "panel" })).id;
-  } catch (e) {
-    return { error: friendly(e) };
-  }
-  redirect(`/panel/clientas/${id}`);
-}
-
 export async function registerVisitAction(_: FormState, form: FormData): Promise<FormState> {
   await requireOwner();
   const clientId = String(form.get("clientId"));
@@ -44,8 +30,8 @@ export async function registerVisitAction(_: FormState, form: FormData): Promise
       serviceId: String(form.get("serviceId") ?? "") || undefined,
       priceCents: pesosToCents(form.get("price")),
       useLoyaltyReward: form.get("useLoyalty") === "on",
-      cashbackToUseCents: pesosToCents(form.get("cashback")),
-      giftCardCode: String(form.get("giftCard") ?? "").trim() || undefined,
+      cashbackToUseCents: 0,
+      notes: String(form.get("notes") ?? "").trim().slice(0, 500) || undefined,
     });
     revalidatePath(`/panel/clientas/${clientId}`);
     const fmt = (c: number) => `$${(c / 100).toFixed(2)}`;
@@ -63,23 +49,49 @@ export async function createGiftCardAction(_: FormState, form: FormData): Promis
   await requireOwner();
   let code: string;
   try {
-    const serviceId = String(form.get("serviceId") ?? "") || undefined;
+    const { getSettings } = await import("@/lib/salon");
+    const { sendGiftCard } = await import("@/lib/notify");
+    const { zonedToUtc } = await import("@/lib/time");
+    const settings = await getSettings();
+    const m = String(form.get("validUntil") ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return { error: "Elige hasta cuándo es válido el regalo." };
+    const validUntil = zonedToUtc(Number(m[1]), Number(m[2]), Number(m[3]), 23, 59, settings.timezone);
+    const amount = String(form.get("amount") ?? "").trim();
     const g = await createGiftCard({
-      serviceId,
-      amountCents: serviceId ? undefined : pesosToCents(form.get("amount")),
+      description: String(form.get("description") ?? ""),
+      amountCents: amount ? pesosToCents(amount) : 0,
+      validUntil,
       buyerName: String(form.get("buyerName") ?? ""),
       buyerPhone: String(form.get("buyerPhone") ?? "") || undefined,
       recipientName: String(form.get("recipientName") ?? ""),
-      recipientPhone: String(form.get("recipientPhone") ?? "") || undefined,
+      recipientPhone: String(form.get("recipientPhone") ?? ""),
       message: String(form.get("message") ?? "") || undefined,
     });
-    if (!g.buyer_name || !g.recipient_name) throw new RuleError("Faltan nombres.");
+    await sendGiftCard(g, settings.timezone);
     code = g.code;
   } catch (e) {
     return { error: friendly(e) };
   }
   revalidatePath("/panel/gift-cards");
   redirect(`/panel/gift-cards?nueva=${code}`);
+}
+
+export async function giftCardStatusAction(form: FormData) {
+  await requireOwner();
+  const { setGiftCardStatus } = await import("@/lib/salon");
+  const status = String(form.get("status"));
+  if (status !== "redeemed" && status !== "active" && status !== "cancelled") return;
+  await setGiftCardStatus(String(form.get("id")), status);
+  revalidatePath("/panel/gift-cards");
+}
+
+export async function resendGiftCardAction(form: FormData) {
+  await requireOwner();
+  const { findGiftCard, getSettings } = await import("@/lib/salon");
+  const { sendGiftCard } = await import("@/lib/notify");
+  const g = await findGiftCard(String(form.get("code")));
+  if (g) await sendGiftCard(g, (await getSettings()).timezone);
+  revalidatePath("/panel/gift-cards");
 }
 
 export async function cancelAppointmentAction(form: FormData) {

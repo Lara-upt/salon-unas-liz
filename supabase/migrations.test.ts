@@ -112,3 +112,12 @@ describe("cumpleaños", () => {
     expect(r.rows[0].source).toBe("qr");
   });
 });
+
+describe("notas y regalos", () => {
+  it("permite gift cards sin monto y con descripción", async () => {
+    await pg.query(
+      "insert into gift_cards (code, amount_cents, balance_cents, buyer_name, recipient_name, description, expires_at) values ('LIZ-CCCC-DDDD', 0, 0, 'Ana', 'Sofi', 'Gelish + pedicura', now() + interval '3 months')",
+    );
+    await pg.query("update visits set notes = 'Gelish rosa con decoración' where id = (select id from visits limit 1)");
+  });
+});
