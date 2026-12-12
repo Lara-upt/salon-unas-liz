@@ -1,3 +1,6 @@
+// Página dinámica: lee los ajustes del salón en cada visita.
+export const instant = false;
+
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { ContactSalon } from "@/components/contact-salon";
