@@ -21,6 +21,9 @@ export type Client = {
   card_token: string;
   loyalty_stamps: number;
   reminders_opt_out: boolean;
+  birthday: string | null; // YYYY-MM-DD
+  source: string; // "panel" | "qr" | "whatsapp"
+  welcome_sent_at: string | null;
   created_at: string;
 };
 
@@ -91,14 +94,47 @@ export async function getClientByPhone(phone: string): Promise<Client | null> {
   );
 }
 
-export async function upsertClient(name: string, phone: string): Promise<Client> {
+export async function upsertClient(
+  name: string,
+  phone: string,
+  opts: { birthday?: string | null; source?: string } = {},
+): Promise<Client> {
   const normalized = normalizePhone(phone);
   if (normalized.length < 12) throw new RuleError("El teléfono debe tener 10 dígitos.");
   const existing = await getClientByPhone(normalized);
-  if (existing) return existing;
+  if (existing) {
+    if (opts.birthday && !existing.birthday) {
+      return must(await db().from("clients").update({ birthday: opts.birthday }).eq("id", existing.id).select().single());
+    }
+    return existing;
+  }
   return must(
-    await db().from("clients").insert({ name: name.trim(), phone: normalized }).select().single(),
+    await db()
+      .from("clients")
+      .insert({ name: name.trim(), phone: normalized, birthday: opts.birthday ?? null, source: opts.source ?? "panel" })
+      .select()
+      .single(),
   );
+}
+
+/** Clientas que se registraron con el QR en los últimos días. */
+export async function recentQrSignups(days = 14): Promise<Client[]> {
+  return must(
+    await db()
+      .from("clients")
+      .select("*")
+      .eq("source", "qr")
+      .gte("created_at", new Date(Date.now() - days * 86_400_000).toISOString())
+      .order("created_at", { ascending: false }),
+  );
+}
+
+/** Clientas que cumplen años en el mes indicado (1-12). */
+export async function birthdaysInMonth(month: number): Promise<Client[]> {
+  const rows = must(await db().from("clients").select("*").not("birthday", "is", null)) as Client[];
+  return rows
+    .filter((c) => Number(c.birthday!.slice(5, 7)) === month)
+    .sort((a, b) => a.birthday!.slice(8).localeCompare(b.birthday!.slice(8)));
 }
 
 export async function getCashbackLots(clientId: string): Promise<CashbackLot[]> {

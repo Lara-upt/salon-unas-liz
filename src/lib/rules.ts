@@ -188,3 +188,32 @@ export function formatMoney(cents: number): string {
     currency: "MXN",
   }).format(cents / 100);
 }
+
+/** Valida una fecha de cumpleaños "YYYY-MM-DD". Devuelve null si viene vacía. */
+export function parseBirthday(raw: string, now = new Date()): string | null {
+  const v = raw.trim();
+  if (!v) return null;
+  const m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) throw new RuleError("Revisa tu fecha de cumpleaños.");
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  if (date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d || y < 1920 || date > now) {
+    throw new RuleError("Revisa tu fecha de cumpleaños.");
+  }
+  return v;
+}
+
+/** ¿Hoy (fecha local "YYYY-MM-DD") es su cumpleaños? El 29 de febrero se celebra el 28 en años no bisiestos. */
+export function isBirthdayToday(birthday: string, todayKey: string): boolean {
+  const md = birthday.slice(5);
+  const today = todayKey.slice(5);
+  if (md === today) return true;
+  const year = Number(todayKey.slice(0, 4));
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  return md === "02-29" && !leap && today === "02-28";
+}
+
+export function formatBirthday(birthday: string): string {
+  const [, m, d] = birthday.split("-").map(Number);
+  return new Date(Date.UTC(2000, m - 1, d)).toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: "UTC" });
+}

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
-import { RuleError } from "@/lib/rules";
+import { RuleError, parseBirthday } from "@/lib/rules";
 import { createGiftCard, registerVisit, upsertClient } from "@/lib/salon";
 
 export type FormState = { error?: string; ok?: string } | null;
@@ -27,7 +27,8 @@ export async function createClientAction(_: FormState, form: FormData): Promise<
   try {
     const name = String(form.get("name") ?? "").trim();
     if (!name) return { error: "Escribe el nombre." };
-    id = (await upsertClient(name, String(form.get("phone") ?? ""))).id;
+    const birthday = parseBirthday(String(form.get("birthday") ?? ""));
+    id = (await upsertClient(name, String(form.get("phone") ?? ""), { birthday, source: "panel" })).id;
   } catch (e) {
     return { error: friendly(e) };
   }

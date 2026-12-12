@@ -31,7 +31,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-4 p-5">
       {nueva && (
         <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
-          ¡Listo! Esta es tu tarjeta. Guarda este link o agrégalo a tu pantalla de inicio (menú del navegador → “Agregar a inicio”) para verla cuando quieras.
+          ¡Listo! Esta es tu tarjeta y también te la mandamos por WhatsApp. Guarda este link o agrégalo a tu pantalla de inicio (menú del navegador → “Agregar a inicio”) para verla cuando quieras.
         </p>
       )}
       {owner && (

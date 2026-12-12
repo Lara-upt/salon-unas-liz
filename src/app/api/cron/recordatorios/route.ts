@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { sendAppointmentReminders, sendMaintenanceReminders } from "@/lib/reminders";
+import { sendAppointmentReminders, sendBirthdayGreetings, sendMaintenanceReminders } from "@/lib/reminders";
 
 export const maxDuration = 60;
 
@@ -10,5 +10,6 @@ export async function GET(req: NextRequest) {
   }
   const citas = await sendAppointmentReminders();
   const mantenimiento = await sendMaintenanceReminders();
-  return Response.json({ citas, mantenimiento });
+  const cumpleanos = await sendBirthdayGreetings();
+  return Response.json({ citas, mantenimiento, cumpleanos });
 }

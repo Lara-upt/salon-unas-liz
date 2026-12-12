@@ -5,6 +5,9 @@ import {
   cashbackBalance,
   generateGiftCardCode,
   normalizePhone,
+  parseBirthday,
+  isBirthdayToday,
+  formatBirthday,
   planVisit,
   type CashbackLot,
 } from "./rules";
@@ -108,5 +111,22 @@ describe("utilidades", () => {
   });
   it("suma meses sin desbordar", () => {
     expect(addMonths(new Date("2026-08-31T00:00:00Z"), 6).toISOString()).toBe("2027-02-28T00:00:00.000Z");
+  });
+});
+
+describe("cumpleaños", () => {
+  it("valida la fecha", () => {
+    expect(parseBirthday("1995-03-14", now)).toBe("1995-03-14");
+    expect(parseBirthday("", now)).toBeNull();
+    expect(() => parseBirthday("1995-02-30", now)).toThrow();
+    expect(() => parseBirthday("2030-01-01", now)).toThrow();
+  });
+  it("detecta el día, incluso 29 de febrero", () => {
+    expect(isBirthdayToday("1995-12-11", "2026-12-11")).toBe(true);
+    expect(isBirthdayToday("1996-02-29", "2027-02-28")).toBe(true);
+    expect(isBirthdayToday("1996-02-29", "2028-02-28")).toBe(false);
+  });
+  it("formatea", () => {
+    expect(formatBirthday("1995-03-14")).toBe("14 de marzo");
   });
 });

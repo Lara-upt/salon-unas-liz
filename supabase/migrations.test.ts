@@ -104,3 +104,11 @@ describe("citas", () => {
     await ins("2027-01-02T16:30:00Z", "2027-01-02T17:30:00Z", "cancelled"); // canceladas no cuentan
   });
 });
+
+describe("cumpleaños", () => {
+  it("guarda cumpleaños y origen", async () => {
+    await pg.query("update clients set birthday = '1995-03-14', source = 'qr' where id = $1", [clientId]);
+    const r = await pg.query<{ source: string }>("select source from clients where extract(month from birthday) = 3");
+    expect(r.rows[0].source).toBe("qr");
+  });
+});

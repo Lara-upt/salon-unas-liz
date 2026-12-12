@@ -1,5 +1,6 @@
 import "server-only";
 import { db, must } from "./db";
+import { isBirthdayToday } from "./rules";
 import { getSettings } from "./salon";
 import { formatLocal, localDateKey, zonedParts, zonedToUtc } from "./time";
 import { sendTemplate } from "./whatsapp";
@@ -8,6 +9,8 @@ import { sendTemplate } from "./whatsapp";
 //  recordatorio_cita:          "Hola {{1}} 💅 Te recordamos tu cita de {{2}} el {{3}} en Uñas Liz. Si no puedes venir, respóndenos por aquí."
 //  recordatorio_mantenimiento: "Hola {{1}} 💅 Ya toca el mantenimiento de tu {{2}}. Respóndenos para agendar tu cita. Para no recibir recordatorios escribe BAJA."
 export const TEMPLATE_APPOINTMENT = process.env.WA_TEMPLATE_CITA ?? "recordatorio_cita";
+//  feliz_cumpleanos:           "¡Feliz cumpleaños, {{1}}! 🎂💅 Todo el equipo de Uñas Liz te desea un día precioso. Te esperamos para consentirte."
+export const TEMPLATE_BIRTHDAY = process.env.WA_TEMPLATE_CUMPLEANOS ?? "feliz_cumpleanos";
 export const TEMPLATE_MAINTENANCE = process.env.WA_TEMPLATE_MANTENIMIENTO ?? "recordatorio_mantenimiento";
 
 const firstName = (n: string) => n.trim().split(/\s+/)[0];
@@ -91,6 +94,29 @@ export async function sendMaintenanceReminders(now = new Date()) {
       sent++;
     } catch (e) {
       console.error("Recordatorio de mantenimiento falló", v.id, e);
+    }
+  }
+  return sent;
+}
+
+/** Felicitación de cumpleaños, una vez al año. */
+export async function sendBirthdayGreetings(now = new Date()) {
+  const { timezone } = await getSettings();
+  const today = localDateKey(now, timezone);
+  const year = Number(today.slice(0, 4));
+  const clients = must(
+    await db().from("clients").select("id, name, phone, birthday, birthday_greeted_year, reminders_opt_out").not("birthday", "is", null),
+  ) as { id: string; name: string; phone: string; birthday: string; birthday_greeted_year: number | null; reminders_opt_out: boolean }[];
+
+  let sent = 0;
+  for (const c of clients) {
+    if (c.reminders_opt_out || c.birthday_greeted_year === year || !isBirthdayToday(c.birthday, today)) continue;
+    try {
+      await sendTemplate(c.phone, TEMPLATE_BIRTHDAY, [firstName(c.name)], "[Cumpleaños] Felicitación enviada");
+      await db().from("clients").update({ birthday_greeted_year: year }).eq("id", c.id);
+      sent++;
+    } catch (e) {
+      console.error("Felicitación de cumpleaños falló", c.id, e);
     }
   }
   return sent;

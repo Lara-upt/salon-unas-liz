@@ -63,7 +63,7 @@ export async function bookAppointment(input: {
   if (!slots.some((s) => s.getTime() === input.start.getTime())) {
     throw new RuleError("Ese horario ya no está disponible.");
   }
-  const client = await upsertClient(input.clientName, input.phone);
+  const client = await upsertClient(input.clientName, input.phone, { source: input.source });
   const end = new Date(input.start.getTime() + service.duration_min * 60_000);
   const inserted = await db()
     .from("appointments")

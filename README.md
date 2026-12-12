@@ -8,6 +8,7 @@ Aplicación web para el salón con:
 - **Asistente de WhatsApp con IA (Claude)**: contesta dudas, ofrece horarios libres, agenda y cancela citas, y consulta saldo y gift cards.
 - **Agenda con Google Calendar**: las citas aparecen en el calendario de la dueña y lo que ella bloquee ahí no se ofrece.
 - **Recordatorios automáticos**: un día antes de la cita y cuando toca el mantenimiento de las uñas.
+- **QR del salón**: cartel imprimible (`/panel/qr`). La clienta lo escanea, escribe nombre, cumpleaños y WhatsApp, ve su tarjeta y le llega por WhatsApp. La manicurista ve los registros nuevos y los cumpleaños del mes en *Clientas*.
 - **Panel para la dueña** (`/panel`): agenda, clientas, registrar visitas, gift cards y ajustes (horario, servicios, % de cashback, número de la cita gratis).
 
 Los porcentajes y el número de citas se cambian desde **Panel → Ajustes**.
@@ -48,6 +49,8 @@ Importa el repositorio en [vercel.com](https://vercel.com), carga las variables 
 5. Crea estas plantillas de categoría **Utilidad** en idioma `es_MX`:
    - `recordatorio_cita`: `Hola {{1}} 💅 Te recordamos tu cita de {{2}} el {{3}} en Uñas Liz. Si no puedes venir, respóndenos por aquí.`
    - `recordatorio_mantenimiento`: `Hola {{1}} 💅 Ya toca el mantenimiento de tu {{2}}. Respóndenos para agendar tu cita. Para no recibir recordatorios escribe BAJA.`
+   - `bienvenida`: `¡Hola {{1}}! 💅 Bienvenida a Uñas Liz. Aquí está tu tarjeta de fidelidad con tus sellos y tu cashback: {{2}}`
+   - `feliz_cumpleanos`: `¡Feliz cumpleaños, {{1}}! 🎂💅 Todo el equipo de Uñas Liz te desea un día precioso. Te esperamos para consentirte.`
 
 ### 5. Google Calendar (gratis)
 1. Crea una cuenta de Google para el salón y su calendario.

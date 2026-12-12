@@ -1,4 +1,4 @@
--- Todo el esquema en un solo archivo, para pegarlo en el SQL Editor de Supabase (migraciones 0001 y 0002).
+-- Todo el esquema en un solo archivo, para pegarlo en el SQL Editor de Supabase (migraciones 0001 a 0003).
 -- Esquema inicial del salón. Montos en centavos de peso (MXN).
 
 create extension if not exists pgcrypto;
@@ -191,3 +191,8 @@ alter table appointments
   add constraint appointments_no_overlap
   exclude using gist (tstzrange(starts_at, ends_at) with &&)
   where (status = 'booked');
+-- Cumpleaños y origen del registro de cada clienta.
+alter table clients add column if not exists birthday date;
+alter table clients add column if not exists birthday_greeted_year int;
+alter table clients add column if not exists source text not null default 'panel';
+alter table clients add column if not exists welcome_sent_at timestamptz;

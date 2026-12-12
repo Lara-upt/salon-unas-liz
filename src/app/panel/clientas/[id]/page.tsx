@@ -3,7 +3,7 @@ export const instant = false;
 
 import { notFound } from "next/navigation";
 import { Stamps } from "@/components/stamps";
-import { formatMoney, loyaltyRewardAvailable } from "@/lib/rules";
+import { formatBirthday, formatMoney, loyaltyRewardAvailable } from "@/lib/rules";
 import { getClient, getClientSummary, listServices } from "@/lib/salon";
 import { cardUrl, qrDataUrl } from "@/lib/urls";
 import { VisitForm } from "./visit-form";
@@ -26,7 +26,12 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
       <section className="card flex flex-col gap-4">
         <div>
           <h1 className="text-2xl font-semibold">{client.name}</h1>
-          <p className="text-sm text-stone-500">WhatsApp {client.phone.slice(2)}</p>
+          <p className="text-sm text-stone-500">
+            WhatsApp {client.phone.slice(2)}
+            {client.birthday && ` · 🎂 ${formatBirthday(client.birthday)}`}
+            {client.source === "qr" && " · se registró con el QR"}
+            {client.reminders_opt_out && " · no quiere recordatorios"}
+          </p>
         </div>
         <Stamps stamps={client.loyalty_stamps} target={settings.loyaltyTarget} />
         <p className="text-sm">
