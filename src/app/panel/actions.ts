@@ -191,3 +191,31 @@ export async function saveSettingsAction(_: FormState, form: FormData): Promise<
   revalidatePath("/panel", "layout");
   return { ok: "Ajustes guardados." };
 }
+
+export async function changePasswordAction(_: FormState, form: FormData): Promise<FormState> {
+  await requireOwner();
+  const { checkPassword, setPassword, startSession } = await import("@/lib/auth");
+  const { clientIp, isLimited, recordEvent } = await import("@/lib/ratelimit");
+  const ip = await clientIp();
+  if (await isLimited("login_fail", ip, 5, 15)) return { error: "Demasiados intentos. Espera 15 minutos." };
+  const current = String(form.get("current") ?? "");
+  const next = String(form.get("next") ?? "");
+  const confirm = String(form.get("confirm") ?? "");
+  if (!(await checkPassword(current))) {
+    await recordEvent("login_fail", ip);
+    return { error: "La contraseña actual no es correcta." };
+  }
+  if (next.length < 8) return { error: "La nueva contraseña debe tener al menos 8 caracteres." };
+  if (next !== confirm) return { error: "Las dos contraseñas nuevas no coinciden." };
+  if (next === current) return { error: "La nueva contraseña debe ser diferente a la actual." };
+  try {
+    await setPassword(next);
+  } catch (e) {
+    if (e instanceof Error && /admin_password_hash/.test(e.message)) {
+      return { error: "Falta actualizar la base de datos (paso de SQL pendiente)." };
+    }
+    return { error: friendly(e) };
+  }
+  await startSession(); // mantiene la sesión en este celular; las demás se cierran
+  return { ok: "Contraseña cambiada. Se cerró la sesión en los demás dispositivos." };
+}

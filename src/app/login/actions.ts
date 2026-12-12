@@ -13,7 +13,7 @@ export async function login(_prev: string | null, formData: FormData): Promise<s
     return `Demasiados intentos. Espera ${WINDOW_MIN} minutos e intenta de nuevo.`;
   }
   const password = String(formData.get("password") ?? "");
-  if (!checkPassword(password)) {
+  if (!(await checkPassword(password))) {
     await recordEvent("login_fail", ip);
     return "Contraseña incorrecta.";
   }

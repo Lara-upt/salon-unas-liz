@@ -221,3 +221,6 @@ alter table rate_limits enable row level security;
 
 -- Aceptación del aviso de privacidad.
 alter table clients add column if not exists privacy_accepted_at timestamptz;
+-- Contraseña del panel que la dueña puede cambiar desde Ajustes (se guarda cifrada con scrypt).
+-- Si queda vacía, se usa la contraseña ADMIN_PASSWORD de Vercel.
+alter table settings add column if not exists admin_password_hash text;
