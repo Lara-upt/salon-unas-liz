@@ -3,6 +3,7 @@ export const instant = false;
 
 import { connection } from "next/server";
 import { ActionForm } from "@/components/action-form";
+import { PasswordInput } from "@/components/password-input";
 import { getAvailability } from "@/lib/booking";
 import { getSettings, listServices } from "@/lib/salon";
 import { changePasswordAction, saveAvailabilityAction, saveServiceAction, saveSettingsAction } from "../actions";
@@ -66,9 +67,9 @@ export default async function SettingsPage() {
         <h2 className="mb-1 font-semibold">Cambiar contraseña del panel</h2>
         <p className="mb-3 text-sm text-stone-500">Mínimo 8 caracteres. Al cambiarla se cierra la sesión en los demás celulares y computadoras.</p>
         <ActionForm action={changePasswordAction} submit="Cambiar contraseña" className="grid gap-3 sm:max-w-sm">
-          <div><label className="label" htmlFor="pw-current">Contraseña actual</label><input id="pw-current" name="current" type="password" autoComplete="current-password" required className="input" /></div>
-          <div><label className="label" htmlFor="pw-next">Contraseña nueva</label><input id="pw-next" name="next" type="password" autoComplete="new-password" minLength={8} required className="input" /></div>
-          <div><label className="label" htmlFor="pw-confirm">Repite la contraseña nueva</label><input id="pw-confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} required className="input" /></div>
+          <div><label className="label" htmlFor="pw-current">Contraseña actual</label><PasswordInput id="pw-current" name="current" autoComplete="current-password" required className="input" /></div>
+          <div><label className="label" htmlFor="pw-next">Contraseña nueva</label><PasswordInput id="pw-next" name="next" autoComplete="new-password" minLength={8} required className="input" /></div>
+          <div><label className="label" htmlFor="pw-confirm">Repite la contraseña nueva</label><PasswordInput id="pw-confirm" name="confirm" autoComplete="new-password" minLength={8} required className="input" /></div>
         </ActionForm>
       </section>
     </>
