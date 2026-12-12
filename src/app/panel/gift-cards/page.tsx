@@ -3,6 +3,8 @@ export const instant = false;
 
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
+import { WaButton } from "@/components/wa-button";
+import { giftMessage } from "@/lib/messages";
 import { whatsappEnabled } from "@/lib/notify";
 import { formatMoney } from "@/lib/rules";
 import { findGiftCard, getSettings, listGiftCards } from "@/lib/salon";
@@ -23,10 +25,16 @@ export default async function GiftCardsPage({ searchParams }: PageProps<"/panel/
   const now = new Date();
   const defaultUntil = localDateKey(new Date(now.getTime() + 90 * 86_400_000), tz);
   const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric", timeZone: tz });
-  const waLink = (g: NonNullable<typeof created>) =>
-    `https://wa.me/${g.recipient_phone}?text=${encodeURIComponent(
-      `¡Hola ${g.recipient_name}! 🎁 ${g.buyer_name} te regaló en Uñas Liz: ${g.description}. Válido hasta el ${fmtDate(g.expires_at)}. Mira tu regalo aquí: ${giftUrl(g.code)}`,
-    )}`;
+  const giftText = (g: NonNullable<typeof created>) =>
+    giftMessage({
+      recipient: g.recipient_name,
+      buyer: g.buyer_name,
+      salon: settings.salonName,
+      description: g.description ?? formatMoney(g.amount_cents),
+      until: new Date(g.expires_at).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: tz }),
+      giftUrl: giftUrl(g.code),
+      note: g.message,
+    });
 
   return (
     <>
@@ -40,11 +48,11 @@ export default async function GiftCardsPage({ searchParams }: PageProps<"/panel/
               ? `✅ Se envió por WhatsApp a ${created.recipient_name}.`
               : whatsappEnabled()
                 ? "⚠️ No se pudo enviar por WhatsApp automáticamente. Envíala con el botón."
-                : "WhatsApp automático aún no está conectado. Envíala con el botón (se abre tu WhatsApp con el mensaje listo)."}
+                : "Envíala con el botón verde: se abre tu WhatsApp con el mensaje listo."}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {!created.whatsapp_sent_at && created.recipient_phone && (
-              <a className="btn" target="_blank" rel="noreferrer" href={waLink(created)}>Enviar a {created.recipient_name} por WhatsApp</a>
+              <WaButton phone={created.recipient_phone} text={giftText(created)}>🎁 Enviar a {created.recipient_name} por WhatsApp</WaButton>
             )}
             <Link className="btn-secondary" href={`/regalo/${created.code}`} target="_blank">Ver la gift card</Link>
           </div>
@@ -53,7 +61,7 @@ export default async function GiftCardsPage({ searchParams }: PageProps<"/panel/
 
       <section className="card">
         <h2 className="mb-3 font-semibold">🎁 Nueva gift card</h2>
-        <ActionForm action={createGiftCardAction} submit="Crear y enviar por WhatsApp" className="grid gap-3 sm:grid-cols-2">
+        <ActionForm action={createGiftCardAction} submit="Crear gift card" className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="label" htmlFor="description">¿Qué se regala?</label>
             <textarea id="description" name="description" rows={2} maxLength={300} className="input" placeholder="Ej. Manicura gelish + pedicura spa" required />
@@ -87,12 +95,15 @@ export default async function GiftCardsPage({ searchParams }: PageProps<"/panel/
                   </div>
                   <p>{g.buyer_name} → {g.recipient_name}: <strong>{g.description ?? formatMoney(g.amount_cents)}</strong>{g.amount_cents > 0 && g.description ? ` (${formatMoney(g.amount_cents)})` : ""}</p>
                   {g.status === "active" && !expired && (
-                    <div className="flex gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       <form action={giftCardStatusAction}>
                         <input type="hidden" name="id" value={g.id} />
                         <input type="hidden" name="status" value="redeemed" />
                         <button className="text-rose-700 underline">Marcar como usada</button>
                       </form>
+                      {g.recipient_phone && (
+                        <WaButton small phone={g.recipient_phone} text={giftText(g)}>🎁 Enviar por WhatsApp</WaButton>
+                      )}
                       {!g.whatsapp_sent_at && whatsappEnabled() && (
                         <form action={resendGiftCardAction}>
                           <input type="hidden" name="code" value={g.code} />

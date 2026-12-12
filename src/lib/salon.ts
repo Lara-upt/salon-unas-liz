@@ -307,3 +307,40 @@ export async function registerVisit(input: {
 
   return { visitId, plan, client };
 }
+
+const DEFAULT_MAINTENANCE_DAYS = Number(process.env.MANTENIMIENTO_DIAS ?? 21);
+
+/** Clientas a las que ya les toca mantenimiento y no tienen cita próxima. */
+export async function maintenanceDue(now = new Date()) {
+  const visits = must(
+    await db()
+      .from("visits")
+      .select("client_id, created_at, notes, services(name, maintenance_days), clients(id, name, phone, card_token, loyalty_stamps, reminders_opt_out)")
+      .gte("created_at", new Date(now.getTime() - 120 * 86_400_000).toISOString())
+      .order("created_at", { ascending: false }),
+  ) as unknown as {
+    client_id: string;
+    created_at: string;
+    notes: string | null;
+    services: { name: string; maintenance_days: number | null } | null;
+    clients: { id: string; name: string; phone: string; card_token: string; loyalty_stamps: number; reminders_opt_out: boolean };
+  }[];
+  const latest = new Map<string, (typeof visits)[number]>();
+  for (const v of visits) if (!latest.has(v.client_id)) latest.set(v.client_id, v);
+
+  const upcoming = new Set(
+    (must(
+      await db().from("appointments").select("client_id").eq("status", "booked").gte("starts_at", now.toISOString()),
+    ) as { client_id: string }[]).map((a) => a.client_id),
+  );
+
+  const due = [];
+  for (const v of latest.values()) {
+    const days = v.services ? v.services.maintenance_days : DEFAULT_MAINTENANCE_DAYS;
+    if (!days || v.clients.reminders_opt_out || upcoming.has(v.client_id)) continue;
+    const since = Math.floor((now.getTime() - new Date(v.created_at).getTime()) / 86_400_000);
+    if (since < days) continue;
+    due.push({ client: v.clients, service: v.services?.name ?? v.notes ?? "uñas", daysSince: since });
+  }
+  return due.sort((a, b) => b.daysSince - a.daysSince);
+}

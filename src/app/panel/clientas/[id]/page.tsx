@@ -6,6 +6,8 @@ import { Stamps } from "@/components/stamps";
 import { formatBirthday, formatMoney, loyaltyRewardAvailable } from "@/lib/rules";
 import { getClient, getClientSummary } from "@/lib/salon";
 import { cardUrl, qrDataUrl } from "@/lib/urls";
+import { WaButton } from "@/components/wa-button";
+import { birthdayMessage, welcomeMessage } from "@/lib/messages";
 import { VisitForm } from "./visit-form";
 
 export default async function ClientPage({ params }: PageProps<"/panel/clientas/[id]">) {
@@ -17,9 +19,6 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
   const url = cardUrl(client.card_token);
   const qr = await qrDataUrl(url);
   const reward = loyaltyRewardAvailable(client.loyalty_stamps, settings);
-  const waText = encodeURIComponent(
-    `Hola ${client.name} 💅 Esta es tu tarjeta de fidelidad de ${settings.salonName}. Ahí ves tus sellos y tu saldo de cashback: ${url}`,
-  );
 
   return (
     <>
@@ -50,9 +49,17 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
         <h2 className="font-semibold">Su tarjeta QR</h2>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={qr} alt="QR de la tarjeta" className="w-48" />
-        <a className="btn" href={`https://wa.me/${client.phone}?text=${waText}`} target="_blank" rel="noreferrer">
-          Enviarle su tarjeta por WhatsApp
-        </a>
+        <div className="flex flex-wrap justify-center gap-2">
+          <WaButton
+            phone={client.phone}
+            text={welcomeMessage({ name: client.name, salon: settings.salonName, cardUrl: url, loyaltyTarget: settings.loyaltyTarget, cashbackPercent: settings.cashbackPercent })}
+          >
+            💌 Enviarle su tarjeta
+          </WaButton>
+          {client.birthday && (
+            <WaButton phone={client.phone} text={birthdayMessage({ name: client.name, salon: settings.salonName })}>🎂 Felicitar</WaButton>
+          )}
+        </div>
         <a className="text-sm text-rose-700 underline" href={url} target="_blank" rel="noreferrer">Ver como la clienta</a>
       </section>
 

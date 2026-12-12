@@ -3,6 +3,9 @@ export const instant = false;
 
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
+import { WaButton } from "@/components/wa-button";
+import { appointmentReminderMessage } from "@/lib/messages";
+import { formatLocal } from "@/lib/time";
 import { listAppointments } from "@/lib/booking";
 import { calendarEnabled } from "@/lib/calendar";
 import { getSettings } from "@/lib/salon";
@@ -50,6 +53,18 @@ export default async function AgendaPage({ searchParams }: PageProps<"/panel/age
                   </span>
                   {a.status === "booked" && a.clients && (
                     <>
+                      <WaButton
+                        small
+                        phone={a.clients.phone}
+                        text={appointmentReminderMessage({
+                          name: a.clients.name,
+                          salon: settings.salonName,
+                          service: a.services?.name ?? a.description ?? "Uñas",
+                          when: formatLocal(new Date(a.starts_at), tz),
+                        })}
+                      >
+                        📲 Recordar
+                      </WaButton>
                       <Link className="text-rose-700 underline" href={`/panel/clientas/${a.clients.id}`}>Cobrar</Link>
                       <form action={cancelAppointmentAction}>
                         <input type="hidden" name="id" value={a.id} />
