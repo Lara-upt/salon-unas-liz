@@ -13,6 +13,7 @@ export const TEMPLATE_APPOINTMENT = process.env.WA_TEMPLATE_CITA ?? "recordatori
 export const TEMPLATE_BIRTHDAY = process.env.WA_TEMPLATE_CUMPLEANOS ?? "feliz_cumpleanos";
 export const TEMPLATE_MAINTENANCE = process.env.WA_TEMPLATE_MANTENIMIENTO ?? "recordatorio_mantenimiento";
 
+const DEFAULT_MAINTENANCE_DAYS = Number(process.env.MANTENIMIENTO_DIAS ?? 21);
 const firstName = (n: string) => n.trim().split(/\s+/)[0];
 
 /** Recordatorio de las citas de mañana. */
@@ -53,15 +54,15 @@ export async function sendMaintenanceReminders(now = new Date()) {
   const visits = must(
     await db()
       .from("visits")
-      .select("id, client_id, created_at, services(name, maintenance_days), clients(name, phone, reminders_opt_out)")
+      .select("id, client_id, created_at, notes, services(name, maintenance_days), clients(name, phone, reminders_opt_out)")
       .is("maintenance_reminder_sent_at", null)
-      .not("service_id", "is", null)
       .gte("created_at", new Date(now.getTime() - 120 * 86_400_000).toISOString())
       .order("created_at", { ascending: false }),
   ) as unknown as {
     id: string;
     client_id: string;
     created_at: string;
+    notes: string | null;
     services: { name: string; maintenance_days: number | null } | null;
     clients: { name: string; phone: string; reminders_opt_out: boolean };
   }[];
@@ -73,7 +74,9 @@ export async function sendMaintenanceReminders(now = new Date()) {
   const today = localDateKey(now, timezone);
   let sent = 0;
   for (const v of latest.values()) {
-    const days = v.services?.maintenance_days;
+    // Si la visita no trae servicio de la lista (se escribió libre), se recuerda a los 21 días.
+    const days = v.services ? v.services.maintenance_days : DEFAULT_MAINTENANCE_DAYS;
+    const what = v.services?.name ?? v.notes ?? "uñas";
     if (!days || v.clients.reminders_opt_out) continue;
     const due = localDateKey(new Date(new Date(v.created_at).getTime() + days * 86_400_000), timezone);
     if (due > today) continue;
@@ -89,8 +92,8 @@ export async function sendMaintenanceReminders(now = new Date()) {
       continue;
     }
     try {
-      await sendTemplate(v.clients.phone, TEMPLATE_MAINTENANCE, [firstName(v.clients.name), v.services!.name],
-        `[Recordatorio] Mantenimiento de ${v.services!.name}`);
+      await sendTemplate(v.clients.phone, TEMPLATE_MAINTENANCE, [firstName(v.clients.name), what],
+        `[Recordatorio] Mantenimiento de ${what}`);
       await db().from("visits").update({ maintenance_reminder_sent_at: new Date().toISOString() }).eq("id", v.id);
       sent++;
     } catch (e) {

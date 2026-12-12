@@ -4,7 +4,7 @@ export const instant = false;
 import { notFound } from "next/navigation";
 import { Stamps } from "@/components/stamps";
 import { formatBirthday, formatMoney, loyaltyRewardAvailable } from "@/lib/rules";
-import { getClient, getClientSummary, listServices } from "@/lib/salon";
+import { getClient, getClientSummary } from "@/lib/salon";
 import { cardUrl, qrDataUrl } from "@/lib/urls";
 import { VisitForm } from "./visit-form";
 
@@ -12,7 +12,7 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
   const { id } = await params;
   const client = await getClient(id);
   if (!client) notFound();
-  const [summary, services] = await Promise.all([getClientSummary(client), listServices()]);
+  const summary = await getClientSummary(client);
   const { settings } = summary;
   const url = cardUrl(client.card_token);
   const qr = await qrDataUrl(url);
@@ -39,20 +39,11 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
             ? "🎁 ¡Esta visita le toca gratis!"
             : `Le faltan ${settings.loyaltyTarget - 1 - client.loyalty_stamps} visitas para su cita gratis.`}
         </p>
-        <div className="rounded-xl bg-rose-50 p-4">
-          <p className="text-sm text-stone-600">Saldo de cashback</p>
-          <p className="text-3xl font-semibold text-rose-700">{formatMoney(summary.balanceCents)}</p>
-          {summary.nextExpiry && (
-            <p className="text-xs text-stone-500">
-              {formatMoney(summary.nextExpiry.cents)} vencen el {summary.nextExpiry.at.toLocaleDateString("es-MX", { timeZone: settings.timezone })}
-            </p>
-          )}
-        </div>
       </section>
 
       <section className="card">
         <h2 className="mb-3 font-semibold">Registrar visita</h2>
-        <VisitForm clientId={client.id} services={services} rewardAvailable={reward} />
+        <VisitForm clientId={client.id} rewardAvailable={reward} />
       </section>
 
       <section className="card flex flex-col items-center gap-3 text-center">
@@ -74,14 +65,11 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
             {summary.visits.map((v) => (
               <li key={v.id} className="flex justify-between py-2">
                 <span>
-                  {new Date(v.created_at).toLocaleDateString("es-MX", { timeZone: settings.timezone })} · {v.services?.name ?? "Servicio"}
+                  {new Date(v.created_at).toLocaleDateString("es-MX", { timeZone: settings.timezone })} · {v.notes ?? v.services?.name ?? "Servicio"}
                   {v.is_free_loyalty && " 🎁"}
-                  {v.notes && <span className="block text-xs text-stone-500">{v.notes}</span>}
                 </span>
                 <span className="text-stone-500">
                   pagó {formatMoney(v.paid_cents)}
-                  {v.cashback_earned_cents > 0 && ` · +${formatMoney(v.cashback_earned_cents)}`}
-                  {v.cashback_used_cents > 0 && ` · −${formatMoney(v.cashback_used_cents)} cashback`}
                 </span>
               </li>
             ))}

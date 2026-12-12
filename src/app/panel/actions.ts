@@ -24,21 +24,21 @@ function friendly(e: unknown): string {
 export async function registerVisitAction(_: FormState, form: FormData): Promise<FormState> {
   await requireOwner();
   const clientId = String(form.get("clientId"));
+  if (!String(form.get("notes") ?? "").trim()) return { error: "Escribe el servicio que se hizo." };
   try {
     const { plan } = await registerVisit({
       clientId,
-      serviceId: String(form.get("serviceId") ?? "") || undefined,
       priceCents: pesosToCents(form.get("price")),
       useLoyaltyReward: form.get("useLoyalty") === "on",
       cashbackToUseCents: 0,
-      notes: String(form.get("notes") ?? "").trim().slice(0, 500) || undefined,
+      notes: String(form.get("notes") ?? "").trim().slice(0, 300) || undefined,
     });
     revalidatePath(`/panel/clientas/${clientId}`);
     const fmt = (c: number) => `$${(c / 100).toFixed(2)}`;
     return {
       ok: plan.isFreeLoyalty
         ? "¡Cita gratis registrada! La tarjeta vuelve a empezar."
-        : `Visita registrada. Cobrar ${fmt(plan.paidCents)}. Ganó ${fmt(plan.cashbackEarnedCents)} de cashback y un sello.`,
+        : `Visita registrada. Cobrar ${fmt(plan.paidCents)}. Se sumó un sello.`,
     };
   } catch (e) {
     return { error: friendly(e) };
