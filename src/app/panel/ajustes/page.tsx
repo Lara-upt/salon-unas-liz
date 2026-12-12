@@ -34,8 +34,13 @@ export default async function SettingsPage() {
       </section>
 
       <section className="card">
-        <h2 className="mb-3 font-semibold">Programa de lealtad</h2>
+        <h2 className="mb-3 font-semibold">Salón y programa de lealtad</h2>
         <ActionForm action={saveSettingsAction} submit="Guardar" className="grid gap-3 sm:grid-cols-3">
+          <div className="sm:col-span-3">
+            <label className="label" htmlFor="wa">WhatsApp del salón (10 dígitos)</label>
+            <input id="wa" name="whatsappPhone" inputMode="tel" defaultValue={settings.whatsappPhone?.slice(2) ?? ""} className="input" placeholder="81 1234 5678" />
+            <p className="mt-1 text-xs text-stone-500">Las clientas verán un botón “Escríbenos por WhatsApp” en su tarjeta, en el registro y en las gift cards.</p>
+          </div>
           <div><label className="label" htmlFor="cp">Cashback (%)</label><input id="cp" name="cashbackPercent" type="number" step="0.5" defaultValue={settings.cashbackPercent} className="input" /></div>
           <div><label className="label" htmlFor="cm">Vence en (meses)</label><input id="cm" name="cashbackMonths" type="number" defaultValue={settings.cashbackExpiryMonths} className="input" /></div>
           <div><label className="label" htmlFor="lt">Cita gratis número</label><input id="lt" name="loyaltyTarget" type="number" defaultValue={settings.loyaltyTarget} className="input" /></div>

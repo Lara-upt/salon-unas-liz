@@ -178,7 +178,16 @@ export async function saveSettingsAction(_: FormState, form: FormData): Promise<
   if (!(percent >= 0 && percent <= 50) || !(months >= 1) || !(target >= 2 && target <= 20)) {
     return { error: "Revisa los valores." };
   }
-  must(await db().from("settings").update({ cashback_percent: percent, cashback_expiry_months: months, loyalty_target: target }).eq("id", 1));
+  const { normalizePhone } = await import("@/lib/rules");
+  const rawPhone = String(form.get("whatsappPhone") ?? "").trim();
+  const whatsappPhone = rawPhone ? normalizePhone(rawPhone) : null;
+  if (whatsappPhone && whatsappPhone.length !== 12) return { error: "El WhatsApp del salón debe tener 10 dígitos." };
+  must(
+    await db()
+      .from("settings")
+      .update({ cashback_percent: percent, cashback_expiry_months: months, loyalty_target: target, whatsapp_phone: whatsappPhone })
+      .eq("id", 1),
+  );
   revalidatePath("/panel", "layout");
   return { ok: "Ajustes guardados." };
 }

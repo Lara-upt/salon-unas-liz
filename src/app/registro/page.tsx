@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { ContactSalon } from "@/components/contact-salon";
+import { getSettings } from "@/lib/salon";
 import { RegistroForm } from "./registro-form";
 
 export const metadata: Metadata = { title: "Mi tarjeta · Uñas Liz" };
 
 // Página que abre el QR impreso del salón.
-export default function RegistroPage() {
+export default async function RegistroPage() {
+  await connection();
+  const settings = await getSettings();
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 p-5">
       <div className="text-center">
@@ -16,6 +21,7 @@ export default function RegistroPage() {
         </p>
       </div>
       <RegistroForm />
+      <ContactSalon phone={settings.whatsappPhone} text="¡Hola! 💅 Quiero agendar una cita." />
     </main>
   );
 }

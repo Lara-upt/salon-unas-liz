@@ -53,7 +53,7 @@ export type GiftCard = {
   created_at: string;
 };
 
-export async function getSettings(): Promise<Settings & { timezone: string; salonName: string }> {
+export async function getSettings(): Promise<Settings & { timezone: string; salonName: string; whatsappPhone: string | null }> {
   const row = must(await db().from("settings").select("*").eq("id", 1).single());
   return {
     cashbackPercent: Number(row.cashback_percent),
@@ -62,6 +62,7 @@ export async function getSettings(): Promise<Settings & { timezone: string; salo
     giftCardExpiryMonths: row.gift_card_expiry_months,
     timezone: row.timezone,
     salonName: row.salon_name,
+    whatsappPhone: row.whatsapp_phone ?? null,
   };
 }
 

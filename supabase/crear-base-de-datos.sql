@@ -1,4 +1,4 @@
--- Todo el esquema en un solo archivo, para pegarlo en el SQL Editor de Supabase (migraciones 0001 a 0005).
+-- Todo el esquema en un solo archivo, para pegarlo en el SQL Editor de Supabase (migraciones 0001 a 0006).
 -- Esquema inicial del salón. Montos en centavos de peso (MXN).
 
 create extension if not exists pgcrypto;
@@ -207,3 +207,5 @@ alter table gift_cards add constraint gift_cards_amount_cents_check check (amoun
 -- Citas agendadas a mano: el servicio se escribe libre, sin elegirlo de la lista.
 alter table appointments alter column service_id drop not null;
 alter table appointments add column if not exists description text;
+-- Número de WhatsApp del salón, para el botón "Escríbenos" de las clientas.
+alter table settings add column if not exists whatsapp_phone text;

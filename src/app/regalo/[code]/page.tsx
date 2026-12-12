@@ -3,6 +3,7 @@ export const instant = false;
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ContactSalon } from "@/components/contact-salon";
 import { formatMoney } from "@/lib/rules";
 import { findGiftCard, getSettings, listServices } from "@/lib/salon";
 import { giftUrl, qrDataUrl } from "@/lib/urls";
@@ -38,6 +39,7 @@ export default async function GiftPage({ params }: PageProps<"/regalo/[code]">) 
               {new Date(gift.expires_at).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: settings.timezone })}
             </p>
             <p className="text-xs text-stone-500">Agenda por WhatsApp y muestra este código en el salón.</p>
+            <ContactSalon phone={settings.whatsappPhone} text={`¡Hola! Soy ${gift.recipient_name} 🎁 Tengo una gift card (${gift.code}) y quiero agendar mi cita.`} label="🎁 Agendar con mi regalo" />
           </>
         ) : (
           <p className="text-stone-600">{expired ? "Esta gift card ya venció." : "Esta gift card ya se usó. ¡Esperamos que la hayas disfrutado!"}</p>

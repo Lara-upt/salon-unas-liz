@@ -4,6 +4,7 @@ export const instant = false;
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ContactSalon } from "@/components/contact-salon";
 import { Stamps } from "@/components/stamps";
 import { isOwner } from "@/lib/auth";
 import { formatMoney, loyaltyRewardAvailable } from "@/lib/rules";
@@ -65,6 +66,8 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
         <img src={qr} alt="Tu código QR" className="w-44" />
         <p className="text-xs text-stone-500">Muestra este código en el salón para sumar tu sello.</p>
       </section>
+
+      <ContactSalon phone={settings.whatsappPhone} text={`¡Hola! Soy ${client.name} 💅 Quiero agendar una cita.`} label="💬 Agendar mi cita por WhatsApp" />
 
       <p className="text-center text-xs text-stone-400">
         Ganas {settings.cashbackPercent}% de cada servicio en saldo. El saldo vence a los {settings.cashbackExpiryMonths} meses.
