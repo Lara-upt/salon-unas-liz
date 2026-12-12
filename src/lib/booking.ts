@@ -90,12 +90,12 @@ export async function upcomingForClient(client: Client) {
   return must(
     await db()
       .from("appointments")
-      .select("id, starts_at, status, services(name)")
+      .select("id, starts_at, status, description, services(name)")
       .eq("client_id", client.id)
       .eq("status", "booked")
       .gte("starts_at", new Date().toISOString())
       .order("starts_at"),
-  ) as unknown as { id: string; starts_at: string; status: string; services: { name: string } | null }[];
+  ) as unknown as { id: string; starts_at: string; status: string; description: string | null; services: { name: string } | null }[];
 }
 
 export async function cancelAppointment(appointmentId: string, clientId?: string) {
@@ -112,7 +112,7 @@ export async function listAppointments(from: Date, to: Date) {
   return must(
     await db()
       .from("appointments")
-      .select("id, starts_at, ends_at, status, source, clients(id, name, phone), services(name)")
+      .select("id, starts_at, ends_at, status, source, description, clients(id, name, phone), services(name)")
       .gte("starts_at", from.toISOString())
       .lt("starts_at", to.toISOString())
       .neq("status", "cancelled")
@@ -124,6 +124,52 @@ export async function listAppointments(from: Date, to: Date) {
     status: string;
     source: string;
     clients: { id: string; name: string; phone: string } | null;
+    description: string | null;
     services: { name: string } | null;
   }>;
+}
+
+/**
+ * Cita que la manicurista agenda a mano: ella escribe el servicio y elige día, hora y duración.
+ * No se limita al horario de atención; solo se evita que se empalme con otra cita.
+ */
+export async function bookManual(input: {
+  clientName: string;
+  phone: string;
+  description: string;
+  start: Date;
+  durationMin: number;
+}) {
+  const description = input.description.trim();
+  if (!description) throw new RuleError("Escribe qué servicio se hará.");
+  if (!input.clientName.trim()) throw new RuleError("Escribe el nombre de la clienta.");
+  if (Number.isNaN(input.start.getTime())) throw new RuleError("Elige el día y la hora.");
+  if (input.start.getTime() < Date.now() - 3_600_000) throw new RuleError("Esa fecha ya pasó.");
+  const duration = Math.min(Math.max(Math.round(input.durationMin) || 60, 15), 480);
+  const end = new Date(input.start.getTime() + duration * 60_000);
+
+  const client = await upsertClient(input.clientName, input.phone, { source: "panel" });
+  const inserted = await db()
+    .from("appointments")
+    .insert({ client_id: client.id, description, starts_at: input.start.toISOString(), ends_at: end.toISOString(), source: "panel" })
+    .select()
+    .single();
+  if (inserted.error?.message.includes("no_overlap")) throw new RuleError("Ya hay otra cita en ese horario.");
+  const appt = must(inserted) as Appointment;
+
+  // Avisamos si choca con algo del Google Calendar de la dueña, pero se agenda igual.
+  const googleBusy = await getBusy(input.start, end).catch(() => []);
+  try {
+    const eventId = await createEvent({
+      summary: `💅 ${client.name} · ${description}`,
+      description: `WhatsApp: +${client.phone}\nAgendada a mano desde el panel`,
+      start: input.start,
+      end,
+    });
+    if (eventId) await db().from("appointments").update({ google_event_id: eventId }).eq("id", appt.id);
+  } catch (e) {
+    console.error("No se pudo crear el evento en Google Calendar", e);
+  }
+  const { timezone } = await getSettings();
+  return { appointment: appt, client, when: formatLocal(input.start, timezone), clashesWithCalendar: googleBusy.length > 0 };
 }

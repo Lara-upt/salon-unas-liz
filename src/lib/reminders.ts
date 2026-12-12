@@ -24,19 +24,20 @@ export async function sendAppointmentReminders(now = new Date()) {
   const appts = must(
     await db()
       .from("appointments")
-      .select("id, starts_at, clients(name, phone), services(name)")
+      .select("id, starts_at, description, clients(name, phone), services(name)")
       .eq("status", "booked")
       .is("reminder_sent_at", null)
       .gte("starts_at", start.toISOString())
       .lt("starts_at", end.toISOString()),
-  ) as unknown as { id: string; starts_at: string; clients: { name: string; phone: string }; services: { name: string } }[];
+  ) as unknown as { id: string; starts_at: string; description: string | null; clients: { name: string; phone: string }; services: { name: string } | null }[];
 
   let sent = 0;
   for (const a of appts) {
     const when = formatLocal(new Date(a.starts_at), timezone);
+    const what = a.services?.name ?? a.description ?? "uñas";
     try {
-      await sendTemplate(a.clients.phone, TEMPLATE_APPOINTMENT, [firstName(a.clients.name), a.services.name, when],
-        `[Recordatorio] Cita de ${a.services.name} el ${when}`);
+      await sendTemplate(a.clients.phone, TEMPLATE_APPOINTMENT, [firstName(a.clients.name), what, when],
+        `[Recordatorio] Cita de ${what} el ${when}`);
       await db().from("appointments").update({ reminder_sent_at: new Date().toISOString() }).eq("id", a.id);
       sent++;
     } catch (e) {

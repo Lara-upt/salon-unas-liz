@@ -103,17 +103,26 @@ export async function cancelAppointmentAction(form: FormData) {
 
 export async function bookFromPanelAction(_: FormState, form: FormData): Promise<FormState> {
   await requireOwner();
-  const { bookAppointment } = await import("@/lib/booking");
+  const { bookManual } = await import("@/lib/booking");
+  const { getSettings } = await import("@/lib/salon");
+  const { zonedToUtc } = await import("@/lib/time");
   try {
-    const r = await bookAppointment({
+    const d = String(form.get("date") ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const t = String(form.get("time") ?? "").match(/^(\d{2}):(\d{2})$/);
+    if (!d || !t) return { error: "Elige el día y la hora." };
+    const { timezone } = await getSettings();
+    const start = zonedToUtc(Number(d[1]), Number(d[2]), Number(d[3]), Number(t[1]), Number(t[2]), timezone);
+    const r = await bookManual({
       clientName: String(form.get("name") ?? ""),
       phone: String(form.get("phone") ?? ""),
-      serviceId: String(form.get("serviceId") ?? ""),
-      start: new Date(String(form.get("slot") ?? "")),
-      source: "panel",
+      description: String(form.get("description") ?? "").slice(0, 200),
+      start,
+      durationMin: Number(form.get("duration")),
     });
     revalidatePath("/panel/agenda");
-    return { ok: `Cita agendada: ${r.client.name}, ${r.service.name}, ${r.when}.` };
+    return {
+      ok: `Cita agendada: ${r.client.name}, ${r.when}.${r.clashesWithCalendar ? " Ojo: en tu Google Calendar ya tenías algo a esa hora." : ""}`,
+    };
   } catch (e) {
     return { error: friendly(e) };
   }

@@ -121,3 +121,12 @@ describe("notas y regalos", () => {
     await pg.query("update visits set notes = 'Gelish rosa con decoración' where id = (select id from visits limit 1)");
   });
 });
+
+describe("citas a mano", () => {
+  it("permite cita sin servicio de la lista, con descripción", async () => {
+    await pg.query(
+      "insert into appointments (client_id, description, starts_at, ends_at) values ($1, 'Acrílicas french', '2027-02-01T16:00:00Z', '2027-02-01T18:00:00Z')",
+      [clientId],
+    );
+  });
+});

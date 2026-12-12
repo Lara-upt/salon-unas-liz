@@ -3,20 +3,19 @@ export const instant = false;
 
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
-import { findSlots, listAppointments } from "@/lib/booking";
+import { listAppointments } from "@/lib/booking";
 import { calendarEnabled } from "@/lib/calendar";
-import { getSettings, listServices } from "@/lib/salon";
-import { formatLocal, localDateKey } from "@/lib/time";
+import { getSettings } from "@/lib/salon";
+import { localDateKey } from "@/lib/time";
 import { bookFromPanelAction, cancelAppointmentAction } from "../actions";
 
 export default async function AgendaPage({ searchParams }: PageProps<"/panel/agenda">) {
-  const sp = await searchParams;
-  const [settings, services] = await Promise.all([getSettings(), listServices()]);
+  await searchParams;
+  const settings = await getSettings();
   const tz = settings.timezone;
   const now = new Date();
   const appts = await listAppointments(new Date(now.getTime() - 12 * 3_600_000), new Date(now.getTime() + 14 * 86_400_000));
-  const serviceId = typeof sp.servicio === "string" ? sp.servicio : services[0]?.id;
-  const { slots } = serviceId ? await findSlots(serviceId, 14) : { slots: [] as Date[] };
+  const today = localDateKey(now, tz);
 
   const byDay = new Map<string, typeof appts>();
   for (const a of appts) {
@@ -45,7 +44,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/panel/age
                 <li key={a.id} className="flex flex-wrap items-center gap-2 py-2">
                   <span className="w-20 font-medium">{time(a.starts_at)}</span>
                   <span className="flex-1">
-                    {a.clients?.name} · {a.services?.name}
+                    {a.clients?.name} · {a.services?.name ?? a.description}
                     {a.source === "whatsapp" && <span className="ml-1 text-xs text-emerald-700">(WhatsApp)</span>}
                     {a.status === "done" && <span className="ml-1 text-xs text-stone-500">✓ atendida</span>}
                   </span>
@@ -67,22 +66,23 @@ export default async function AgendaPage({ searchParams }: PageProps<"/panel/age
 
       <section className="card">
         <h2 className="mb-3 font-semibold">Agendar a mano</h2>
-        <form className="mb-3 flex gap-2">
-          <select name="servicio" defaultValue={serviceId} className="input">
-            {services.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.duration_min} min)</option>)}
-          </select>
-          <button className="btn-secondary">Ver horarios</button>
-        </form>
         <ActionForm action={bookFromPanelAction} submit="Agendar" className="grid gap-3 sm:grid-cols-2">
-          <input type="hidden" name="serviceId" value={serviceId ?? ""} />
+          <div><label className="label" htmlFor="bname">Nombre de la clienta</label><input id="bname" name="name" className="input" required /></div>
+          <div><label className="label" htmlFor="bphone">WhatsApp</label><input id="bphone" name="phone" inputMode="tel" className="input" required /></div>
           <div className="sm:col-span-2">
-            <label className="label" htmlFor="slot">Horario libre</label>
-            <select id="slot" name="slot" className="input" required>
-              {slots.slice(0, 80).map((s) => <option key={s.toISOString()} value={s.toISOString()}>{formatLocal(s, tz)}</option>)}
+            <label className="label" htmlFor="description">Servicio</label>
+            <input id="description" name="description" maxLength={200} className="input" placeholder="Ej. Uñas acrílicas con diseño french" required />
+          </div>
+          <div><label className="label" htmlFor="date">Día</label><input id="date" name="date" type="date" min={today} defaultValue={today} className="input" required /></div>
+          <div><label className="label" htmlFor="time">Hora</label><input id="time" name="time" type="time" step={900} defaultValue="10:00" className="input" required /></div>
+          <div>
+            <label className="label" htmlFor="duration">Duración</label>
+            <select id="duration" name="duration" defaultValue="60" className="input">
+              {[30, 45, 60, 75, 90, 120, 150, 180].map((m) => (
+                <option key={m} value={m}>{m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`}</option>
+              ))}
             </select>
           </div>
-          <div><label className="label" htmlFor="bname">Nombre</label><input id="bname" name="name" className="input" required /></div>
-          <div><label className="label" htmlFor="bphone">WhatsApp</label><input id="bphone" name="phone" inputMode="tel" className="input" required /></div>
         </ActionForm>
       </section>
     </>

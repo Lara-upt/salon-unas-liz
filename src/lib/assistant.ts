@@ -144,7 +144,7 @@ async function runTool(name: string, input: Record<string, unknown>, phone: stri
       if (!client) return "La clienta aún no tiene citas registradas.";
       const citas = await upcomingForClient(client);
       if (citas.length === 0) return "No tiene citas próximas.";
-      return JSON.stringify(citas.map((c) => ({ cita_id: c.id, servicio: c.services?.name, cuando: formatLocal(new Date(c.starts_at), tz) })));
+      return JSON.stringify(citas.map((c) => ({ cita_id: c.id, servicio: c.services?.name ?? c.description, cuando: formatLocal(new Date(c.starts_at), tz) })));
     }
     case "cancelar_cita": {
       const client = await getClientByPhone(phone);
