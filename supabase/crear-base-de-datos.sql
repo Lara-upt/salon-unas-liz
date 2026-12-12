@@ -1,4 +1,4 @@
--- Todo el esquema en un solo archivo, para pegarlo en el SQL Editor de Supabase (migraciones 0001 a 0006).
+-- Todo el esquema en un solo archivo, para pegarlo en el SQL Editor de Supabase (migraciones 0001 a 0007).
 -- Esquema inicial del salón. Montos en centavos de peso (MXN).
 
 create extension if not exists pgcrypto;
@@ -209,3 +209,15 @@ alter table appointments alter column service_id drop not null;
 alter table appointments add column if not exists description text;
 -- Número de WhatsApp del salón, para el botón "Escríbenos" de las clientas.
 alter table settings add column if not exists whatsapp_phone text;
+-- Registro de intentos para frenar ataques de fuerza bruta (login) y registros masivos (QR).
+create table if not exists rate_limits (
+  id bigint generated always as identity primary key,
+  kind text not null,
+  key text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists rate_limits_lookup on rate_limits (kind, key, created_at desc);
+alter table rate_limits enable row level security;
+
+-- Aceptación del aviso de privacidad.
+alter table clients add column if not exists privacy_accepted_at timestamptz;

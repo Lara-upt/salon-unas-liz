@@ -20,7 +20,14 @@ export function RegistroForm() {
         <input id="birthday" name="birthday" type="date" className="input" required />
         <p className="mt-1 text-xs text-stone-500">Para mandarte una sorpresa en tu día.</p>
       </div>
-      <p className="text-xs text-stone-500">Te enviaremos tu tarjeta y recordatorios por WhatsApp. Puedes darte de baja escribiendo BAJA.</p>
+      <label className="flex items-start gap-2 text-xs text-stone-600">
+        <input type="checkbox" name="privacy" required className="mt-0.5" />
+        <span>
+          Acepto el{" "}
+          <a href="/privacidad" target="_blank" className="text-rose-700 underline">aviso de privacidad</a>. Usaremos mis datos
+          para mi tarjeta de fidelidad, mis citas y recordatorios por WhatsApp (puedo darme de baja escribiendo BAJA).
+        </span>
+      </label>
       {state?.error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{state.error}</p>}
       {state?.info && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{state.info}</p>}
       <button className="btn" disabled={pending}>{pending ? "Un momento…" : "Ver mi tarjeta"}</button>
