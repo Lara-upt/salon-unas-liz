@@ -8,7 +8,7 @@ export function ContactSalon({ phone, text, label = "💬 Escríbenos por WhatsA
       href={waLink(phone, text)}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 font-medium text-white hover:bg-emerald-700"
+      className="inline-flex w-full items-center justify-center rounded-xl bg-bosque px-4 py-3 font-medium text-white hover:bg-bosque-claro"
     >
       {label}
     </a>

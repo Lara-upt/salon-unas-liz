@@ -9,10 +9,10 @@ export function Stamps({ stamps, target }: { stamps: number; target: number }) {
             key={i}
             className={`flex aspect-square items-center justify-center rounded-full border-2 text-lg ${
               filled
-                ? "border-rose-600 bg-rose-600 text-white"
+                ? "border-bosque bg-bosque text-crema"
                 : isGift
-                  ? "border-dashed border-amber-400 bg-amber-50"
-                  : "border-rose-200 bg-white text-rose-200"
+                  ? "border-dashed border-oro bg-arena"
+                  : "border-beige bg-crema text-beige"
             }`}
           >
             {isGift ? "🎁" : filled ? "💅" : i + 1}

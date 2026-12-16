@@ -18,7 +18,7 @@ export default async function SettingsPage() {
     <>
       <section className="card">
         <h2 className="mb-1 font-semibold">Horario de atención</h2>
-        <p className="mb-3 text-sm text-stone-500">Este es el horario que el asistente de WhatsApp ofrece a las clientas, a cualquier hora que escriban. Solo agenda en espacios libres de este horario. Para bloquear un día suelto, ponlo como evento en tu Google Calendar.</p>
+        <p className="mb-3 text-sm text-neutral-500">Este es el horario que el asistente de WhatsApp ofrece a las clientas, a cualquier hora que escriban. Solo agenda en espacios libres de este horario. Para bloquear un día suelto, ponlo como evento en tu Google Calendar.</p>
         <ActionForm action={saveAvailabilityAction} submit="Guardar horario">
           {DAYS.map((name, d) => {
             const r = rules.find((x) => x.weekday === d);
@@ -40,7 +40,7 @@ export default async function SettingsPage() {
           <div className="sm:col-span-3">
             <label className="label" htmlFor="wa">WhatsApp del salón (10 dígitos)</label>
             <input id="wa" name="whatsappPhone" inputMode="tel" defaultValue={settings.whatsappPhone?.slice(2) ?? ""} className="input" placeholder="81 1234 5678" />
-            <p className="mt-1 text-xs text-stone-500">Las clientas verán un botón “Escríbenos por WhatsApp” en su tarjeta, en el registro y en las gift cards.</p>
+            <p className="mt-1 text-xs text-neutral-500">Las clientas verán un botón “Escríbenos por WhatsApp” en su tarjeta, en el registro y en las gift cards.</p>
           </div>
           <div><label className="label" htmlFor="cp">Cashback (%)</label><input id="cp" name="cashbackPercent" type="number" step="0.5" defaultValue={settings.cashbackPercent} className="input" /></div>
           <div><label className="label" htmlFor="cm">Vence en (meses)</label><input id="cm" name="cashbackMonths" type="number" defaultValue={settings.cashbackExpiryMonths} className="input" /></div>
@@ -52,7 +52,7 @@ export default async function SettingsPage() {
         <h2 className="mb-3 font-semibold">Servicios</h2>
         <div className="flex flex-col gap-4">
           {[...services, null].map((s) => (
-            <ActionForm key={s?.id ?? "new"} action={saveServiceAction} submit={s ? "Guardar" : "Agregar servicio"} className="grid items-end gap-2 border-b border-rose-50 pb-4 sm:grid-cols-6">
+            <ActionForm key={s?.id ?? "new"} action={saveServiceAction} submit={s ? "Guardar" : "Agregar servicio"} className="grid items-end gap-2 border-b border-beige/40 pb-4 sm:grid-cols-6">
               <input type="hidden" name="id" value={s?.id ?? ""} />
               <div className="sm:col-span-2"><label className="label">Nombre</label><input name="name" defaultValue={s?.name} className="input" /></div>
               <div><label className="label">Precio ($)</label><input name="price" inputMode="decimal" defaultValue={s ? s.price_cents / 100 : ""} className="input" /></div>
@@ -65,7 +65,7 @@ export default async function SettingsPage() {
       </section>
       <section className="card">
         <h2 className="mb-1 font-semibold">Cambiar contraseña del panel</h2>
-        <p className="mb-3 text-sm text-stone-500">Mínimo 8 caracteres. Al cambiarla se cierra la sesión en los demás celulares y computadoras.</p>
+        <p className="mb-3 text-sm text-neutral-500">Mínimo 8 caracteres. Al cambiarla se cierra la sesión en los demás celulares y computadoras.</p>
         <ActionForm action={changePasswordAction} submit="Cambiar contraseña" className="grid gap-3 sm:max-w-sm">
           <div><label className="label" htmlFor="pw-current">Contraseña actual</label><PasswordInput id="pw-current" name="current" autoComplete="current-password" required className="input" /></div>
           <div><label className="label" htmlFor="pw-next">Contraseña nueva</label><PasswordInput id="pw-next" name="next" autoComplete="new-password" minLength={8} required className="input" /></div>

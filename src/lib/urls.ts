@@ -12,5 +12,5 @@ export const cardUrl = (token: string) => appUrl(`/tarjeta/${token}`);
 export const giftUrl = (code: string) => appUrl(`/regalo/${code}`);
 
 export function qrDataUrl(text: string): Promise<string> {
-  return QRCode.toDataURL(text, { margin: 1, width: 360, color: { dark: "#881337", light: "#ffffff" } });
+  return QRCode.toDataURL(text, { margin: 1, width: 360, color: { dark: "#121212", light: "#ffffff" } });
 }

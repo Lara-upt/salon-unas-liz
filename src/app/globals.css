@@ -3,25 +3,33 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  /* Colores de la marca: negro, verde oscuro y beige */
+  --color-tinta: #121212;
+  --color-bosque: #1f3a2c;
+  --color-bosque-claro: #2e5240;
+  --color-beige: #cbb994;
+  --color-oro: #9c7f4f;
+  --color-arena: #ece4d4;
+  --color-crema: #faf6ee;
 }
 
 body {
-  background: #fdf8f9;
-  color: #2b1d22;
+  background: #ece4d4;
+  color: #121212;
 }
 
 .btn {
-  @apply inline-flex items-center justify-center rounded-xl bg-rose-600 px-4 py-2.5 font-medium text-white hover:bg-rose-700 disabled:opacity-50;
+  @apply inline-flex items-center justify-center rounded-xl bg-bosque px-4 py-2.5 font-medium text-crema hover:bg-bosque-claro disabled:opacity-50;
 }
 .btn-secondary {
-  @apply inline-flex items-center justify-center rounded-xl border border-rose-200 bg-white px-4 py-2.5 font-medium text-rose-700 hover:bg-rose-50;
+  @apply inline-flex items-center justify-center rounded-xl border border-beige bg-crema px-4 py-2.5 font-medium text-tinta hover:bg-arena;
 }
 .input {
-  @apply w-full rounded-xl border border-rose-200 bg-white px-3 py-2.5 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-100;
+  @apply w-full rounded-xl border border-beige bg-crema px-3 py-2.5 outline-none focus:border-bosque focus:ring-2 focus:ring-bosque/20;
 }
 .label {
-  @apply mb-1 block text-sm font-medium text-stone-700;
+  @apply mb-1 block text-sm font-medium text-neutral-700;
 }
 .card {
-  @apply rounded-2xl border border-rose-100 bg-white p-5 shadow-sm;
+  @apply rounded-2xl border border-beige/60 bg-crema p-5 shadow-sm;
 }

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Tarjeta de fidelidad, cashback y gift cards de Uñas Liz",
 };
 
-export const viewport: Viewport = { themeColor: "#e11d48" };
+export const viewport: Viewport = { themeColor: "#121212" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

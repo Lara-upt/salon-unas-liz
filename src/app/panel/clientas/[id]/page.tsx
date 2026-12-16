@@ -25,7 +25,7 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
       <section className="card flex flex-col gap-4">
         <div>
           <h1 className="text-2xl font-semibold">{client.name}</h1>
-          <p className="text-sm text-stone-500">
+          <p className="text-sm text-neutral-500">
             WhatsApp {client.phone.slice(2)}
             {client.birthday && ` · 🎂 ${formatBirthday(client.birthday)}`}
             {client.source === "qr" && " · se registró con el QR"}
@@ -60,22 +60,22 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
             <WaButton phone={client.phone} text={birthdayMessage({ name: client.name, salon: settings.salonName })}>🎂 Felicitar</WaButton>
           )}
         </div>
-        <a className="text-sm text-rose-700 underline" href={url} target="_blank" rel="noreferrer">Ver como la clienta</a>
+        <a className="text-sm text-tinta underline" href={url} target="_blank" rel="noreferrer">Ver como la clienta</a>
       </section>
 
       <section className="card">
         <h2 className="mb-3 font-semibold">Últimas visitas</h2>
         {summary.visits.length === 0 ? (
-          <p className="text-sm text-stone-500">Sin visitas todavía.</p>
+          <p className="text-sm text-neutral-500">Sin visitas todavía.</p>
         ) : (
-          <ul className="divide-y divide-rose-50 text-sm">
+          <ul className="divide-y divide-beige/40 text-sm">
             {summary.visits.map((v) => (
               <li key={v.id} className="flex justify-between py-2">
                 <span>
                   {new Date(v.created_at).toLocaleDateString("es-MX", { timeZone: settings.timezone })} · {v.notes ?? v.services?.name ?? "Servicio"}
                   {v.is_free_loyalty && " 🎁"}
                 </span>
-                <span className="text-stone-500">
+                <span className="text-neutral-500">
                   pagó {formatMoney(v.paid_cents)}
                 </span>
               </li>

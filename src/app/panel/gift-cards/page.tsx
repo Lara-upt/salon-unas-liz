@@ -39,11 +39,11 @@ export default async function GiftCardsPage({ searchParams }: PageProps<"/panel/
   return (
     <>
       {created && (
-        <section className="card border-emerald-200 bg-emerald-50">
-          <p className="font-semibold text-emerald-900">
+        <section className="card border-bosque/30 bg-bosque/10">
+          <p className="font-semibold text-bosque">
             Gift card creada: <span className="font-mono">{created.code}</span>
           </p>
-          <p className="mt-1 text-sm text-emerald-900">
+          <p className="mt-1 text-sm text-bosque">
             {created.whatsapp_sent_at
               ? `✅ Se envió por WhatsApp a ${created.recipient_name}.`
               : whatsappEnabled()
@@ -79,16 +79,16 @@ export default async function GiftCardsPage({ searchParams }: PageProps<"/panel/
       <section className="card">
         <h2 className="mb-3 font-semibold">Gift cards</h2>
         {cards.length === 0 ? (
-          <p className="text-sm text-stone-500">Todavía no hay gift cards.</p>
+          <p className="text-sm text-neutral-500">Todavía no hay gift cards.</p>
         ) : (
-          <ul className="divide-y divide-rose-50 text-sm">
+          <ul className="divide-y divide-beige/40 text-sm">
             {cards.map((g) => {
               const expired = new Date(g.expires_at) <= now;
               return (
                 <li key={g.id} className="flex flex-col gap-1 py-3">
                   <div className="flex flex-wrap justify-between gap-2">
-                    <Link href={`/regalo/${g.code}`} target="_blank" className="font-mono text-rose-700">{g.code}</Link>
-                    <span className="text-stone-500">
+                    <Link href={`/regalo/${g.code}`} target="_blank" className="font-mono text-tinta">{g.code}</Link>
+                    <span className="text-neutral-500">
                       {expired && g.status === "active" ? "Vencida" : STATUS[g.status]} · vence {fmtDate(g.expires_at)}
                       {g.whatsapp_sent_at && " · ✅ enviada"}
                     </span>
@@ -99,7 +99,7 @@ export default async function GiftCardsPage({ searchParams }: PageProps<"/panel/
                       <form action={giftCardStatusAction}>
                         <input type="hidden" name="id" value={g.id} />
                         <input type="hidden" name="status" value="redeemed" />
-                        <button className="text-rose-700 underline">Marcar como usada</button>
+                        <button className="text-tinta underline">Marcar como usada</button>
                       </form>
                       {g.recipient_phone && (
                         <WaButton small phone={g.recipient_phone} text={giftText(g)}>🎁 Enviar por WhatsApp</WaButton>
@@ -107,7 +107,7 @@ export default async function GiftCardsPage({ searchParams }: PageProps<"/panel/
                       {!g.whatsapp_sent_at && whatsappEnabled() && (
                         <form action={resendGiftCardAction}>
                           <input type="hidden" name="code" value={g.code} />
-                          <button className="text-stone-600 underline">Reenviar por WhatsApp</button>
+                          <button className="text-neutral-600 underline">Reenviar por WhatsApp</button>
                         </form>
                       )}
                     </div>

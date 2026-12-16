@@ -31,14 +31,14 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-4 p-5">
       {nueva && (
-        <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
+        <p className="rounded-xl bg-bosque/10 p-3 text-sm text-bosque">
           ¡Listo! Esta es tu tarjeta y también te la mandamos por WhatsApp. Guarda este link o agrégalo a tu pantalla de inicio (menú del navegador → “Agregar a inicio”) para verla cuando quieras.
         </p>
       )}
       {owner && (
         <Link href={`/panel/clientas/${client.id}`} className="btn">Registrar visita de {firstName}</Link>
       )}
-      <section className="rounded-3xl bg-gradient-to-br from-rose-600 to-pink-500 p-6 text-white shadow-lg">
+      <section className="rounded-3xl bg-gradient-to-br from-tinta to-bosque p-6 text-arena shadow-lg">
         <p className="text-sm opacity-80">{settings.salonName}</p>
         <h1 className="text-2xl font-semibold">Hola, {firstName} 💅</h1>
         <p className="mt-4 text-sm opacity-80">Tu saldo de cashback</p>
@@ -54,7 +54,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
       <section className="card flex flex-col gap-3">
         <h2 className="font-semibold">Tarjeta de fidelidad</h2>
         <Stamps stamps={client.loyalty_stamps} target={settings.loyaltyTarget} />
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-neutral-600">
           {loyaltyRewardAvailable(client.loyalty_stamps, settings)
             ? "🎁 ¡Tu próxima cita es gratis!"
             : `Te ${left === 1 ? "falta 1 visita" : `faltan ${left} visitas`} para tu cita gratis.`}
@@ -64,12 +64,12 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
       <section className="card flex flex-col items-center gap-2 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={qr} alt="Tu código QR" className="w-44" />
-        <p className="text-xs text-stone-500">Muestra este código en el salón para sumar tu sello.</p>
+        <p className="text-xs text-neutral-500">Muestra este código en el salón para sumar tu sello.</p>
       </section>
 
       <ContactSalon phone={settings.whatsappPhone} text={`¡Hola! Soy ${client.name} 💅 Quiero agendar una cita.`} label="💬 Agendar mi cita por WhatsApp" />
 
-      <p className="text-center text-xs text-stone-400">
+      <p className="text-center text-xs text-neutral-400">
         Ganas {settings.cashbackPercent}% de cada servicio en saldo. El saldo vence a los {settings.cashbackExpiryMonths} meses.
       </p>
     </main>

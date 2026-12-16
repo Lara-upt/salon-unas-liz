@@ -19,7 +19,7 @@ export function ActionForm({
     <form action={formAction} className={className ?? "flex flex-col gap-3"}>
       {children}
       {state?.error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{state.error}</p>}
-      {state?.ok && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{state.ok}</p>}
+      {state?.ok && <p className="rounded-lg bg-bosque/10 p-3 text-sm text-bosque">{state.ok}</p>}
       <button className="btn" disabled={pending}>{pending ? "Guardando…" : submit}</button>
     </form>
   );
