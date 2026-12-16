@@ -13,9 +13,10 @@ const icon = (d: ReactNode) => (
 const ITEMS = [
   { href: "/panel/agenda", label: "Agenda", icon: icon(<><rect x="3" y="4.5" width="18" height="16" rx="2.5" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4" /></>) },
   { href: "/panel", label: "Clientas", icon: icon(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5" /><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c1.8.7 3 2.5 3.5 5.2" /></>) },
-  { href: "/panel/gift-cards", label: "Gift cards", icon: icon(<><rect x="3" y="8" width="18" height="13" rx="2" /><path d="M3 12h18M12 8v13" /><path d="M12 8C10.5 4 6.5 4 7 6.5S12 8 12 8zM12 8c1.5-4 5.5-4 5-1.5S12 8 12 8z" /></>) },
+  { href: "/panel/notificaciones", label: "Notificaciones", short: "Avisos", icon: icon(<><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" /></>) },
+  { href: "/panel/gift-cards", label: "Gift cards", short: "Regalos", icon: icon(<><rect x="3" y="8" width="18" height="13" rx="2" /><path d="M3 12h18M12 8v13" /><path d="M12 8C10.5 4 6.5 4 7 6.5S12 8 12 8zM12 8c1.5-4 5.5-4 5-1.5S12 8 12 8z" /></>) },
   { href: "/panel/ajustes", label: "Ajustes", icon: icon(<><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></>) },
-  { href: "/panel/qr", label: "QR del salón", icon: icon(<><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4" /></>) },
+  { href: "/panel/qr", label: "QR del salón", short: "QR", icon: icon(<><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4" /></>) },
 ];
 
 /** Menú del panel: barra de pestañas arriba en computadora/tablet y abajo en celular. */
@@ -39,7 +40,8 @@ export function PanelNav({ logout }: { logout: ReactNode }) {
                 }`}
               >
                 {it.icon}
-                {it.label}
+                <span className="lg:hidden">{it.short ?? it.label}</span>
+                <span className="hidden lg:inline">{it.label}</span>
               </Link>
             ))}
           </nav>
@@ -52,7 +54,7 @@ export function PanelNav({ logout }: { logout: ReactNode }) {
         <span className="text-lg font-semibold text-beige">{ITEMS.find((it) => active(it.href))?.label ?? "Panel"}</span>
         {logout}
       </header>
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-beige/15 bg-tinta/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-beige/15 bg-tinta/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden md:hidden">
         {ITEMS.map((it) => (
           <Link
             key={it.href}
@@ -60,8 +62,8 @@ export function PanelNav({ logout }: { logout: ReactNode }) {
             aria-current={active(it.href) ? "page" : undefined}
             className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${active(it.href) ? "text-beige" : "text-arena/60"}`}
           >
-            <span className={`rounded-full px-4 py-1 ${active(it.href) ? "bg-tarjeta text-tinta" : ""}`}>{it.icon}</span>
-            {it.label === "QR del salón" ? "QR" : it.label}
+            <span className={`rounded-full px-3 py-1 ${active(it.href) ? "bg-tarjeta text-tinta" : ""}`}>{it.icon}</span>
+            {it.short ?? it.label}
           </Link>
         ))}
       </nav>

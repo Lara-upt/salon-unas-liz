@@ -117,7 +117,7 @@ export async function bookFromPanelAction(_: FormState, form: FormData): Promise
       phone: String(form.get("phone") ?? ""),
       description: String(form.get("description") ?? "").slice(0, 200),
       start,
-      durationMin: Number(form.get("duration")),
+      durationMin: 60, // duración fija; la manicurista ya no la elige
     });
     revalidatePath("/panel/agenda");
     return {
