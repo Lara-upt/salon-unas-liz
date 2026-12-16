@@ -13,20 +13,20 @@ export default async function SalonQrPage() {
   const qr = await qrDataUrl(appUrl("/registro"));
   return (
     <>
-      <div className="flex items-center justify-between print:hidden">
-        <p className="text-sm text-neutral-600">Imprime este cartel y déjalo a la vista en tu mesa. Las clientas lo escanean con la cámara del celular.</p>
+      <div className="flex items-center justify-between gap-4 print:hidden lg:col-span-2">
+        <p className="text-sm text-arena/80">Imprime este cartel y déjalo a la vista en tu mesa. Las clientas lo escanean con la cámara del celular.</p>
         <PrintButton />
       </div>
-      <section className="card mx-auto flex w-full max-w-md flex-col items-center gap-4 p-10 text-center print:border-0 print:shadow-none">
+      <section className="card mx-auto flex w-full max-w-md lg:col-span-2 flex-col items-center gap-4 p-10 text-center print:border-0 print:bg-white print:shadow-none">
         <p className="text-5xl">💅</p>
         <h1 className="text-3xl font-semibold text-tinta">{settings.salonName}</h1>
         <p className="text-lg">Escanea y obtén tu tarjeta de fidelidad</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={qr} alt="QR del salón" className="w-72" />
         <p className="text-neutral-600">
-          Tu {settings.loyaltyTarget}ª cita es <strong>gratis</strong> · {settings.cashbackPercent}% de cashback en cada visita
+          Tu {settings.loyaltyTarget}ª cita es <strong>gratis</strong>
         </p>
-        <p className="text-xs text-neutral-400">Sin descargar ninguna app</p>
+        <p className="text-xs text-neutral-500">Sin descargar ninguna app</p>
       </section>
     </>
   );

@@ -175,7 +175,8 @@ export async function saveSettingsAction(_: FormState, form: FormData): Promise<
   const percent = Number(form.get("cashbackPercent"));
   const months = Number(form.get("cashbackMonths"));
   const target = Number(form.get("loyaltyTarget"));
-  if (!(percent >= 0 && percent <= 50) || !(months >= 1) || !(target >= 2 && target <= 20)) {
+  const manicureTarget = Number(form.get("manicureTarget") ?? 6);
+  if (!(percent >= 0 && percent <= 50) || !(months >= 1) || !(target >= 2 && target <= 20) || !(manicureTarget >= 2 && manicureTarget <= 20)) {
     return { error: "Revisa los valores." };
   }
   const { normalizePhone } = await import("@/lib/rules");
@@ -188,6 +189,9 @@ export async function saveSettingsAction(_: FormState, form: FormData): Promise<
       .update({ cashback_percent: percent, cashback_expiry_months: months, loyalty_target: target, whatsapp_phone: whatsappPhone })
       .eq("id", 1),
   );
+  // Aparte, para no romper el guardado si aún no se corre el SQL de la tarjeta de manicura.
+  const m = await db().from("settings").update({ manicure_target: manicureTarget }).eq("id", 1);
+  if (m.error) console.error("manicure_target", m.error.message);
   revalidatePath("/panel", "layout");
   return { ok: "Ajustes guardados." };
 }
@@ -218,4 +222,32 @@ export async function changePasswordAction(_: FormState, form: FormData): Promis
   }
   await startSession(); // mantiene la sesión en este celular; las demás se cierran
   return { ok: "Contraseña cambiada. Se cerró la sesión en los demás dispositivos." };
+}
+
+async function doStamp(form: FormData): Promise<FormState> {
+  await requireOwner();
+  const { stampManicure } = await import("@/lib/salon");
+  const clientId = String(form.get("clientId"));
+  const appointmentId = String(form.get("appointmentId") ?? "") || undefined;
+  try {
+    const r = await stampManicure(clientId, appointmentId);
+    revalidatePath(`/panel/clientas/${clientId}`);
+    revalidatePath("/panel/agenda");
+    return {
+      ok: r.free
+        ? "🎁 ¡Manicura gratis canjeada! La tarjeta vuelve a empezar."
+        : `💅 Sello puesto: ${r.stamps} de ${r.target - 1}.${r.stamps >= r.target - 1 ? " ¡La próxima manicura es gratis!" : ""}`,
+    };
+  } catch (e) {
+    return { error: friendly(e) };
+  }
+}
+
+export async function stampManicureAction(_: FormState, form: FormData): Promise<FormState> {
+  return doStamp(form);
+}
+
+/** Desde la agenda: sella la manicura y marca la cita como atendida. */
+export async function stampFromAgendaAction(form: FormData) {
+  await doStamp(form);
 }

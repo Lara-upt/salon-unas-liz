@@ -130,3 +130,21 @@ describe("citas a mano", () => {
     );
   });
 });
+
+describe("tarjeta de manicura", () => {
+  it("suma sellos, canjea la gratis y marca la cita como atendida", async () => {
+    const r = await pg.query<{ id: string }>("insert into clients (name, phone) values ('Mani', '528100000001') returning id");
+    const id = r.rows[0].id;
+    const a = await pg.query<{ id: string }>(
+      "insert into appointments (client_id, description, starts_at, ends_at) values ($1, 'Manicura', '2027-03-01T16:00:00Z', '2027-03-01T17:00:00Z') returning id",
+      [id],
+    );
+    const first = await pg.query<{ r: { free: boolean; stamps: number } }>("select stamp_manicure($1, $2) as r", [id, a.rows[0].id]);
+    expect(first.rows[0].r).toMatchObject({ free: false, stamps: 1, target: 6 });
+    const st = await pg.query<{ status: string }>("select status from appointments where id = $1", [a.rows[0].id]);
+    expect(st.rows[0].status).toBe("done");
+    for (let i = 0; i < 4; i++) await pg.query("select stamp_manicure($1)", [id]);
+    const free = await pg.query<{ r: { free: boolean; stamps: number } }>("select stamp_manicure($1) as r", [id]);
+    expect(free.rows[0].r).toMatchObject({ free: true, stamps: 0 });
+  });
+});

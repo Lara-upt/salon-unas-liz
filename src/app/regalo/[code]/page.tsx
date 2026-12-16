@@ -19,7 +19,7 @@ export default async function GiftPage({ params }: PageProps<"/regalo/[code]">) 
   const expired = new Date(gift.expires_at) <= new Date();
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-4 p-5">
+    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-4 p-5 md:max-w-md">
       <section className="rounded-3xl bg-gradient-to-br from-tinta to-bosque p-6 text-center text-arena shadow-lg">
         <p className="text-5xl">🎁</p>
         <h1 className="mt-2 text-2xl font-semibold">¡{gift.recipient_name}, tienes un regalo!</h1>
@@ -38,7 +38,7 @@ export default async function GiftPage({ params }: PageProps<"/regalo/[code]">) 
               {gift.amount_cents > 0 && `Valor ${formatMoney(gift.amount_cents)} · `}válida hasta el{" "}
               {new Date(gift.expires_at).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: settings.timezone })}
             </p>
-            <p className="text-xs text-neutral-500">Agenda por WhatsApp y muestra este código en el salón.</p>
+            <p className="text-xs text-neutral-600">Agenda por WhatsApp y muestra este código en el salón.</p>
             <ContactSalon phone={settings.whatsappPhone} text={`¡Hola! Soy ${gift.recipient_name} 🎁 Tengo una gift card (${gift.code}) y quiero agendar mi cita.`} label="🎁 Agendar con mi regalo" />
           </>
         ) : (

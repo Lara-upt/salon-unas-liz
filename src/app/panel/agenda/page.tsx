@@ -10,7 +10,7 @@ import { listAppointments } from "@/lib/booking";
 import { calendarEnabled } from "@/lib/calendar";
 import { getSettings } from "@/lib/salon";
 import { localDateKey } from "@/lib/time";
-import { bookFromPanelAction, cancelAppointmentAction } from "../actions";
+import { bookFromPanelAction, cancelAppointmentAction, stampFromAgendaAction } from "../actions";
 
 export default async function AgendaPage({ searchParams }: PageProps<"/panel/agenda">) {
   await searchParams;
@@ -30,13 +30,13 @@ export default async function AgendaPage({ searchParams }: PageProps<"/panel/age
   return (
     <>
       {!calendarEnabled() && (
-        <p className="rounded-xl bg-beige/35 p-3 text-sm text-tinta">
+        <p className="rounded-xl bg-tarjeta p-3 text-sm text-tinta lg:col-span-2">
           Google Calendar aún no está conectado: la agenda usa solo las citas guardadas aquí.
         </p>
       )}
       <section className="card">
         <h2 className="mb-3 font-semibold">Próximas citas</h2>
-        {appts.length === 0 && <p className="text-sm text-neutral-500">No hay citas en los próximos 14 días.</p>}
+        {appts.length === 0 && <p className="text-sm text-neutral-600">No hay citas en los próximos 14 días.</p>}
         {[...byDay].map(([day, list]) => (
           <div key={day} className="mb-4">
             <h3 className="mb-1 text-sm font-semibold capitalize text-tinta">
@@ -49,7 +49,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/panel/age
                   <span className="flex-1">
                     {a.clients?.name} · {a.services?.name ?? a.description}
                     {a.source === "whatsapp" && <span className="ml-1 text-xs text-bosque">(WhatsApp)</span>}
-                    {a.status === "done" && <span className="ml-1 text-xs text-neutral-500">✓ atendida</span>}
+                    {a.status === "done" && <span className="ml-1 text-xs text-neutral-600">✓ atendida</span>}
                   </span>
                   {a.status === "booked" && a.clients && (
                     <>
@@ -65,10 +65,15 @@ export default async function AgendaPage({ searchParams }: PageProps<"/panel/age
                       >
                         📲 Recordar
                       </WaButton>
+                      <form action={stampFromAgendaAction}>
+                        <input type="hidden" name="clientId" value={a.clients.id} />
+                        <input type="hidden" name="appointmentId" value={a.id} />
+                        <button className="rounded-xl bg-tinta px-3 py-1.5 text-xs font-medium text-arena hover:bg-bosque">💅 Sellar manicura</button>
+                      </form>
                       <Link className="text-tinta underline" href={`/panel/clientas/${a.clients.id}`}>Cobrar</Link>
                       <form action={cancelAppointmentAction}>
                         <input type="hidden" name="id" value={a.id} />
-                        <button className="text-neutral-500 hover:text-red-600">Cancelar</button>
+                        <button className="text-neutral-600 hover:text-red-600">Cancelar</button>
                       </form>
                     </>
                   )}

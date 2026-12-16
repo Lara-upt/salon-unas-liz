@@ -19,6 +19,7 @@ export type Client = {
   phone: string;
   card_token: string;
   loyalty_stamps: number;
+  manicure_stamps?: number;
   reminders_opt_out: boolean;
   birthday: string | null; // YYYY-MM-DD
   source: string; // "panel" | "qr" | "whatsapp"
@@ -53,7 +54,7 @@ export type GiftCard = {
   created_at: string;
 };
 
-export async function getSettings(): Promise<Settings & { timezone: string; salonName: string; whatsappPhone: string | null }> {
+export async function getSettings(): Promise<Settings & { timezone: string; salonName: string; whatsappPhone: string | null; manicureTarget: number }> {
   const row = must(await db().from("settings").select("*").eq("id", 1).single());
   return {
     cashbackPercent: Number(row.cashback_percent),
@@ -63,6 +64,7 @@ export async function getSettings(): Promise<Settings & { timezone: string; salo
     timezone: row.timezone,
     salonName: row.salon_name,
     whatsappPhone: row.whatsapp_phone ?? null,
+    manicureTarget: row.manicure_target ?? 6,
   };
 }
 
@@ -344,4 +346,14 @@ export async function maintenanceDue(now = new Date()) {
     due.push({ client: v.clients, service: v.services?.name ?? v.notes ?? "uñas", daysSince: since });
   }
   return due.sort((a, b) => b.daysSince - a.daysSince);
+}
+
+/** Sella la tarjeta de manicura (o canjea la gratis). Si viene de la agenda, marca la cita como atendida. */
+export async function stampManicure(clientId: string, appointmentId?: string): Promise<{ free: boolean; stamps: number; target: number }> {
+  const { data, error } = await db().rpc("stamp_manicure", { p_client_id: clientId, p_appointment_id: appointmentId ?? null });
+  if (error) {
+    if (/stamp_manicure|manicure/.test(error.message)) throw new RuleError("Falta actualizar la base de datos (SQL de la tarjeta de manicura).");
+    throw new Error(error.message);
+  }
+  return data as { free: boolean; stamps: number; target: number };
 }

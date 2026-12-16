@@ -12,12 +12,12 @@ const ACTUALIZADO = "12 de diciembre de 2026";
 
 export default function PrivacidadPage() {
   return (
-    <main className="mx-auto w-full max-w-2xl space-y-5 p-5 text-sm leading-relaxed text-neutral-700">
-      <h1 className="text-2xl font-semibold text-tinta">Aviso de privacidad</h1>
-      <p className="text-xs text-neutral-500">Última actualización: {ACTUALIZADO}</p>
+    <main className="mx-auto w-full max-w-2xl space-y-5 p-5 text-sm leading-relaxed text-arena/90">
+      <h1 className="text-2xl font-semibold text-beige">Aviso de privacidad</h1>
+      <p className="text-xs text-arena/60">Última actualización: {ACTUALIZADO}</p>
 
       <section className="space-y-2">
-        <h2 className="font-semibold text-neutral-900">¿Quién es responsable de tus datos?</h2>
+        <h2 className="font-semibold text-beige">¿Quién es responsable de tus datos?</h2>
         <p>
           {RESPONSABLE}, con domicilio en {DOMICILIO}, que opera el salón “Uñas Liz”, es responsable del uso y
           protección de tus datos personales.
@@ -25,7 +25,7 @@ export default function PrivacidadPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold text-neutral-900">¿Qué datos pedimos?</h2>
+        <h2 className="font-semibold text-beige">¿Qué datos pedimos?</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>Nombre.</li>
           <li>Número de WhatsApp.</li>
@@ -36,7 +36,7 @@ export default function PrivacidadPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold text-neutral-900">¿Para qué los usamos?</h2>
+        <h2 className="font-semibold text-beige">¿Para qué los usamos?</h2>
         <p>Finalidades necesarias para darte el servicio:</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>Llevar tu tarjeta de fidelidad, sellos, cashback y tarjetas de regalo.</li>
@@ -53,7 +53,7 @@ export default function PrivacidadPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold text-neutral-900">¿Con quién se comparten?</h2>
+        <h2 className="font-semibold text-beige">¿Con quién se comparten?</h2>
         <p>
           No vendemos ni compartimos tus datos con otras empresas para publicidad. Se guardan en servicios que el
           salón usa para funcionar: Supabase (base de datos), Vercel (página web) y WhatsApp (mensajes). Estos
@@ -62,7 +62,7 @@ export default function PrivacidadPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold text-neutral-900">Tus derechos ARCO</h2>
+        <h2 className="font-semibold text-beige">Tus derechos ARCO</h2>
         <p>
           Puedes pedir <strong>Acceso</strong> a tus datos, su <strong>Rectificación</strong> si están mal, su{" "}
           <strong>Cancelación</strong> (que los borremos) u <strong>Oponerte</strong> a su uso, y también revocar
@@ -72,7 +72,7 @@ export default function PrivacidadPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold text-neutral-900">¿Cuánto tiempo los guardamos?</h2>
+        <h2 className="font-semibold text-beige">¿Cuánto tiempo los guardamos?</h2>
         <p>
           Mientras seas clienta del salón. Si pides que los borremos, se eliminan salvo lo que la ley nos obligue a
           conservar.
@@ -80,12 +80,12 @@ export default function PrivacidadPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold text-neutral-900">Cambios a este aviso</h2>
+        <h2 className="font-semibold text-beige">Cambios a este aviso</h2>
         <p>Cualquier cambio lo publicaremos en esta misma página.</p>
       </section>
 
       <p>
-        <Link href="/registro" className="text-tinta underline">
+        <Link href="/registro" className="text-beige underline">
           Volver al registro
         </Link>
       </p>

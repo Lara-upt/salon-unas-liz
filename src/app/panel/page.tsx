@@ -27,23 +27,23 @@ export default async function ClientsPage({ searchParams }: PageProps<"/panel">)
     new Date(iso).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: settings.timezone });
   return (
     <>
-      <section className="card">
+      <section className="card lg:col-span-2">
         <h2 className="mb-3 font-semibold">🔎 Buscar clienta</h2>
         <form className="mb-4 flex gap-2">
           <input name="q" defaultValue={search} placeholder="Nombre o teléfono" className="input" autoFocus />
           <button className="btn-secondary">Buscar</button>
         </form>
         {!search ? (
-          <p className="text-sm text-neutral-500">Escribe el nombre o el teléfono. Las clientas se registran solas con el QR del salón.</p>
+          <p className="text-sm text-neutral-600">Escribe el nombre o el teléfono. Las clientas se registran solas con el QR del salón.</p>
         ) : clients.length === 0 ? (
-          <p className="text-sm text-neutral-500">No encontré ninguna clienta con “{search}”.</p>
+          <p className="text-sm text-neutral-600">No encontré ninguna clienta con “{search}”.</p>
         ) : (
           <ul className="divide-y divide-beige/40">
             {clients.map((c) => (
               <li key={c.id}>
                 <Link href={`/panel/clientas/${c.id}`} className="flex items-center justify-between py-3 hover:text-bosque">
                   <span>{c.name}</span>
-                  <span className="text-sm text-neutral-500">{c.loyalty_stamps} sellos · {c.phone.slice(2)}</span>
+                  <span className="text-sm text-neutral-600">{c.loyalty_stamps} sellos · {c.phone.slice(2)}</span>
                 </Link>
               </li>
             ))}
@@ -52,16 +52,16 @@ export default async function ClientsPage({ searchParams }: PageProps<"/panel">)
       </section>
       <section className="card">
         <h2 className="mb-1 font-semibold">📲 Nuevas por QR</h2>
-        <p className="mb-3 text-sm text-neutral-500">Clientas que se registraron escaneando el QR del salón (últimos 14 días).</p>
+        <p className="mb-3 text-sm text-neutral-600">Clientas que se registraron escaneando el QR del salón (últimos 14 días).</p>
         {signups.length === 0 ? (
-          <p className="text-sm text-neutral-500">Aún nadie se ha registrado con el QR.</p>
+          <p className="text-sm text-neutral-600">Aún nadie se ha registrado con el QR.</p>
         ) : (
           <ul className="divide-y divide-beige/40 text-sm">
             {signups.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <Link href={`/panel/clientas/${c.id}`} className="hover:text-bosque">
                   <span className="font-medium">{c.name}</span>
-                  <span className="block text-neutral-500">
+                  <span className="block text-neutral-600">
                     {c.phone.slice(2)}
                     {c.birthday && ` · 🎂 ${formatBirthday(c.birthday)}`}
                     {` · ${fmtDate(c.created_at)}`}
@@ -88,7 +88,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/panel">)
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <Link href={`/panel/clientas/${c.id}`} className="hover:text-bosque">
                   {c.name}{c.birthday!.slice(5) === todayMd && " · ¡hoy! 🎉"}
-                  <span className="block text-neutral-500">{formatBirthday(c.birthday!)}</span>
+                  <span className="block text-neutral-600">{formatBirthday(c.birthday!)}</span>
                 </Link>
                 <WaButton small phone={c.phone} text={birthdayMessage({ name: c.name, salon })}>🎂 Felicitar</WaButton>
               </li>
@@ -99,16 +99,16 @@ export default async function ClientsPage({ searchParams }: PageProps<"/panel">)
 
       <section className="card">
         <h2 className="mb-1 font-semibold">💅 Le toca mantenimiento</h2>
-        <p className="mb-3 text-sm text-neutral-500">Clientas que ya cumplieron el tiempo desde su última visita y no tienen cita apartada.</p>
+        <p className="mb-3 text-sm text-neutral-600">Clientas que ya cumplieron el tiempo desde su última visita y no tienen cita apartada.</p>
         {due.length === 0 ? (
-          <p className="text-sm text-neutral-500">Nadie por ahora. ✨</p>
+          <p className="text-sm text-neutral-600">Nadie por ahora. ✨</p>
         ) : (
           <ul className="divide-y divide-beige/40 text-sm">
             {due.map((d) => (
               <li key={d.client.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <Link href={`/panel/clientas/${d.client.id}`} className="hover:text-bosque">
                   {d.client.name}
-                  <span className="block text-neutral-500">{d.service} · hace {d.daysSince} días</span>
+                  <span className="block text-neutral-600">{d.service} · hace {d.daysSince} días</span>
                 </Link>
                 <WaButton
                   small

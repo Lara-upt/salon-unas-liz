@@ -1,4 +1,4 @@
-export function Stamps({ stamps, target }: { stamps: number; target: number }) {
+export function Stamps({ stamps, target, icon = "💅" }: { stamps: number; target: number; icon?: string }) {
   return (
     <div className="grid grid-cols-6 gap-2" aria-label={`${stamps} de ${target - 1} sellos`}>
       {Array.from({ length: target }, (_, i) => {
@@ -15,7 +15,7 @@ export function Stamps({ stamps, target }: { stamps: number; target: number }) {
                   : "border-beige bg-crema text-beige"
             }`}
           >
-            {isGift ? "🎁" : filled ? "💅" : i + 1}
+            {isGift ? "🎁" : filled ? icon : i + 1}
           </div>
         );
       })}

@@ -39,7 +39,7 @@ export default async function GiftCardsPage({ searchParams }: PageProps<"/panel/
   return (
     <>
       {created && (
-        <section className="card border-bosque/30 bg-bosque/10">
+        <section className="card border-2 border-bosque lg:col-span-2">
           <p className="font-semibold text-bosque">
             Gift card creada: <span className="font-mono">{created.code}</span>
           </p>
@@ -79,7 +79,7 @@ export default async function GiftCardsPage({ searchParams }: PageProps<"/panel/
       <section className="card">
         <h2 className="mb-3 font-semibold">Gift cards</h2>
         {cards.length === 0 ? (
-          <p className="text-sm text-neutral-500">Todavía no hay gift cards.</p>
+          <p className="text-sm text-neutral-600">Todavía no hay gift cards.</p>
         ) : (
           <ul className="divide-y divide-beige/40 text-sm">
             {cards.map((g) => {
@@ -88,7 +88,7 @@ export default async function GiftCardsPage({ searchParams }: PageProps<"/panel/
                 <li key={g.id} className="flex flex-col gap-1 py-3">
                   <div className="flex flex-wrap justify-between gap-2">
                     <Link href={`/regalo/${g.code}`} target="_blank" className="font-mono text-tinta">{g.code}</Link>
-                    <span className="text-neutral-500">
+                    <span className="text-neutral-600">
                       {expired && g.status === "active" ? "Vencida" : STATUS[g.status]} · vence {fmtDate(g.expires_at)}
                       {g.whatsapp_sent_at && " · ✅ enviada"}
                     </span>

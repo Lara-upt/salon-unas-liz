@@ -9,6 +9,8 @@ import { cardUrl, qrDataUrl } from "@/lib/urls";
 import { WaButton } from "@/components/wa-button";
 import { birthdayMessage, welcomeMessage } from "@/lib/messages";
 import { VisitForm } from "./visit-form";
+import { ActionForm } from "@/components/action-form";
+import { stampManicureAction } from "../../actions";
 
 export default async function ClientPage({ params }: PageProps<"/panel/clientas/[id]">) {
   const { id } = await params;
@@ -19,13 +21,16 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
   const url = cardUrl(client.card_token);
   const qr = await qrDataUrl(url);
   const reward = loyaltyRewardAvailable(client.loyalty_stamps, settings);
+  const mani = client.manicure_stamps ?? 0;
+  const maniTarget = settings.manicureTarget;
+  const maniFree = mani >= maniTarget - 1;
 
   return (
     <>
       <section className="card flex flex-col gap-4">
         <div>
           <h1 className="text-2xl font-semibold">{client.name}</h1>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-neutral-600">
             WhatsApp {client.phone.slice(2)}
             {client.birthday && ` · 🎂 ${formatBirthday(client.birthday)}`}
             {client.source === "qr" && " · se registró con el QR"}
@@ -38,6 +43,17 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
             ? "🎁 ¡Esta visita le toca gratis!"
             : `Le faltan ${settings.loyaltyTarget - 1 - client.loyalty_stamps} visitas para su cita gratis.`}
         </p>
+      </section>
+
+      <section className="card flex flex-col gap-3">
+        <h2 className="font-semibold">💅 Tarjeta de manicura</h2>
+        <Stamps stamps={mani} target={maniTarget} icon="✨" />
+        <p className="text-sm">
+          {maniFree ? "🎁 ¡Esta manicura le toca gratis!" : `Le faltan ${maniTarget - 1 - mani} manicuras para la gratis.`}
+        </p>
+        <ActionForm action={stampManicureAction} submit={maniFree ? "Canjear manicura gratis" : "Poner sello de manicura"}>
+          <input type="hidden" name="clientId" value={client.id} />
+        </ActionForm>
       </section>
 
       <section className="card">
@@ -63,10 +79,10 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
         <a className="text-sm text-tinta underline" href={url} target="_blank" rel="noreferrer">Ver como la clienta</a>
       </section>
 
-      <section className="card">
+      <section className="card lg:col-span-2">
         <h2 className="mb-3 font-semibold">Últimas visitas</h2>
         {summary.visits.length === 0 ? (
-          <p className="text-sm text-neutral-500">Sin visitas todavía.</p>
+          <p className="text-sm text-neutral-600">Sin visitas todavía.</p>
         ) : (
           <ul className="divide-y divide-beige/40 text-sm">
             {summary.visits.map((v) => (
@@ -75,7 +91,7 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
                   {new Date(v.created_at).toLocaleDateString("es-MX", { timeZone: settings.timezone })} · {v.notes ?? v.services?.name ?? "Servicio"}
                   {v.is_free_loyalty && " 🎁"}
                 </span>
-                <span className="text-neutral-500">
+                <span className="text-neutral-600">
                   pagó {formatMoney(v.paid_cents)}
                 </span>
               </li>

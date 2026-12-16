@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { ContactSalon } from "@/components/contact-salon";
 import { Stamps } from "@/components/stamps";
 import { isOwner } from "@/lib/auth";
-import { formatMoney, loyaltyRewardAvailable } from "@/lib/rules";
+import { loyaltyRewardAvailable } from "@/lib/rules";
 import { getClientByToken, getClientSummary } from "@/lib/salon";
 import { cardUrl, qrDataUrl } from "@/lib/urls";
 
@@ -27,28 +27,22 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
   const { settings } = summary;
   const left = settings.loyaltyTarget - 1 - client.loyalty_stamps;
   const firstName = client.name.split(" ")[0];
+  const mani = client.manicure_stamps ?? 0;
+  const maniLeft = settings.manicureTarget - 1 - mani;
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-4 p-5">
+    <main className="mx-auto grid w-full max-w-sm content-start gap-4 p-5 md:max-w-3xl md:grid-cols-2">
       {nueva && (
-        <p className="rounded-xl bg-bosque/10 p-3 text-sm text-bosque">
+        <p className="rounded-xl bg-tarjeta p-3 text-sm text-bosque md:col-span-2">
           ¡Listo! Esta es tu tarjeta y también te la mandamos por WhatsApp. Guarda este link o agrégalo a tu pantalla de inicio (menú del navegador → “Agregar a inicio”) para verla cuando quieras.
         </p>
       )}
       {owner && (
-        <Link href={`/panel/clientas/${client.id}`} className="btn">Registrar visita de {firstName}</Link>
+        <Link href={`/panel/clientas/${client.id}`} className="btn md:col-span-2">Registrar visita de {firstName}</Link>
       )}
-      <section className="rounded-3xl bg-gradient-to-br from-tinta to-bosque p-6 text-arena shadow-lg">
-        <p className="text-sm opacity-80">{settings.salonName}</p>
+      <section className="rounded-3xl bg-gradient-to-br from-tinta to-bosque p-6 text-arena shadow-lg ring-1 ring-beige/20 md:col-span-2">
         <h1 className="text-2xl font-semibold">Hola, {firstName} 💅</h1>
-        <p className="mt-4 text-sm opacity-80">Tu saldo de cashback</p>
-        <p className="text-4xl font-semibold">{formatMoney(summary.balanceCents)}</p>
-        {summary.nextExpiry && (
-          <p className="mt-1 text-xs opacity-80">
-            {formatMoney(summary.nextExpiry.cents)} vencen el{" "}
-            {summary.nextExpiry.at.toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: settings.timezone })}
-          </p>
-        )}
+        <p className="mt-1 text-sm opacity-80">Estas son tus tarjetas de sellos.</p>
       </section>
 
       <section className="card flex flex-col gap-3">
@@ -61,17 +55,24 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
         </p>
       </section>
 
+      <section className="card flex flex-col gap-3">
+        <h2 className="font-semibold">Tarjeta de manicura</h2>
+        <Stamps stamps={mani} target={settings.manicureTarget} icon="✨" />
+        <p className="text-sm text-neutral-600">
+          {maniLeft <= 0
+            ? "🎁 ¡Tu próxima manicura es gratis!"
+            : `Te ${maniLeft === 1 ? "falta 1 manicura" : `faltan ${maniLeft} manicuras`} para tu manicura gratis.`}
+        </p>
+      </section>
+
       <section className="card flex flex-col items-center gap-2 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={qr} alt="Tu código QR" className="w-44" />
-        <p className="text-xs text-neutral-500">Muestra este código en el salón para sumar tu sello.</p>
+        <p className="text-xs text-neutral-600">Muestra este código en el salón para sumar tu sello.</p>
       </section>
 
       <ContactSalon phone={settings.whatsappPhone} text={`¡Hola! Soy ${client.name} 💅 Quiero agendar una cita.`} label="💬 Agendar mi cita por WhatsApp" />
 
-      <p className="text-center text-xs text-neutral-400">
-        Ganas {settings.cashbackPercent}% de cada servicio en saldo. El saldo vence a los {settings.cashbackExpiryMonths} meses.
-      </p>
     </main>
   );
 }

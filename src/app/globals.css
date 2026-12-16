@@ -11,11 +11,24 @@
   --color-oro: #9c7f4f;
   --color-arena: #ece4d4;
   --color-crema: #faf6ee;
+  --color-tarjeta: #e6dac2;
 }
 
 body {
-  background: #ece4d4;
-  color: #121212;
+  background: #121212;
+  color: #ece4d4;
+}
+
+@media print {
+  body { background: #fff; color: #121212; }
+}
+
+@layer components {
+
+}
+
+@media print {
+  body { background: #fff; color: #121212; }
 }
 
 .btn {
@@ -31,5 +44,5 @@ body {
   @apply mb-1 block text-sm font-medium text-neutral-700;
 }
 .card {
-  @apply rounded-2xl border border-beige/60 bg-crema p-5 shadow-sm;
+  @apply rounded-2xl border border-beige bg-tarjeta p-5 text-tinta shadow-sm;
 }
