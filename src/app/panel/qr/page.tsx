@@ -24,7 +24,7 @@ export default async function SalonQrPage() {
           <p className="mt-4 -rotate-2 font-marker text-[22px] text-arena">¡Escanea y junta sellos!</p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={qr} alt="QR para registrarte" className="mx-auto mb-3 mt-5 block w-[220px] rotate-2 rounded-2xl bg-white p-2.5 shadow-[6px_6px_0_#cbb994]" />
-          <p className="font-marker text-xl text-beige">{settings.loyaltyTarget}ª cita GRATIS ✦</p>
+          <p className="font-marker text-xl text-beige">{settings.manicureTarget}ª manicura o pedicura GRATIS ✦</p>
           <p className="mt-1 text-[13px] text-arena/70">Sin descargar ninguna app</p>
         </Wall>
       </div>

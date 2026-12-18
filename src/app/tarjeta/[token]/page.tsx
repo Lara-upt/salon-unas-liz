@@ -7,7 +7,6 @@ import { notFound } from "next/navigation";
 import { ContactSalon } from "@/components/contact-salon";
 import { Stamps } from "@/components/stamps";
 import { isOwner } from "@/lib/auth";
-import { loyaltyRewardAvailable } from "@/lib/rules";
 import { getClientByToken, getClientSummary } from "@/lib/salon";
 
 export const metadata: Metadata = { title: "Mi tarjeta · Gossip with Nails", robots: { index: false } };
@@ -20,7 +19,6 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
   if (!client) notFound();
   const [summary, owner] = await Promise.all([getClientSummary(client), isOwner()]);
   const { settings } = summary;
-  const left = settings.loyaltyTarget - 1 - client.loyalty_stamps;
   const firstName = client.name.split(" ")[0];
 
   return (
@@ -31,26 +29,16 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
         </p>
       )}
       {owner && (
-        <Link href={`/panel/clientas/${client.id}`} className="btn md:col-span-2">Registrar visita de {firstName}</Link>
+        <Link href={`/panel/clientas/${client.id}`} className="btn md:col-span-2">Sellar tarjetas de {firstName}</Link>
       )}
       <section className="rounded-3xl bg-gradient-to-br from-tinta to-bosque p-6 text-arena shadow-lg ring-1 ring-beige/20 md:col-span-2">
         <h1 className="text-2xl font-semibold">Hola, {firstName}</h1>
         <p className="mt-1 text-sm opacity-80">Estas son tus tarjetas de sellos.</p>
       </section>
 
-      <section className="card flex flex-col gap-3">
-        <h2 className="font-semibold">Tarjeta de fidelidad</h2>
-        <Stamps stamps={client.loyalty_stamps} target={settings.loyaltyTarget} />
-        <p className="text-sm text-neutral-600">
-          {loyaltyRewardAvailable(client.loyalty_stamps, settings)
-            ? "¡Tu próxima cita es gratis!"
-            : `Te ${left === 1 ? "falta 1 visita" : `faltan ${left} visitas`} para tu cita gratis.`}
-        </p>
-      </section>
-
       {[
-        { title: "Tarjeta de manicura", one: "manicura", many: "manicuras", icon: "manicura" as const, stamps: client.manicure_stamps ?? 0, target: settings.manicureTarget },
-        { title: "Tarjeta de pedicura", one: "pedicura", many: "pedicuras", icon: "pedicura" as const, stamps: client.pedicure_stamps ?? 0, target: settings.pedicureTarget },
+        { title: "Tarjeta de fidelidad en manicura", one: "manicura", many: "manicuras", icon: "manicura" as const, stamps: client.manicure_stamps ?? 0, target: settings.manicureTarget },
+        { title: "Tarjeta de fidelidad en pedicura", one: "pedicura", many: "pedicuras", icon: "pedicura" as const, stamps: client.pedicure_stamps ?? 0, target: settings.pedicureTarget },
       ].map((c) => {
         const left = c.target - 1 - c.stamps;
         return (

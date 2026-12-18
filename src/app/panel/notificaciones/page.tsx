@@ -50,7 +50,7 @@ export default async function NotificationsPage() {
                   kind="welcome"
                   clientId={c.id}
                   phone={c.phone}
-                  text={welcomeMessage({ name: c.name, salon, cardUrl: cardUrl(c.card_token), loyaltyTarget: settings.loyaltyTarget, cashbackPercent: settings.cashbackPercent })}
+                  text={welcomeMessage({ name: c.name, salon, cardUrl: cardUrl(c.card_token), loyaltyTarget: settings.manicureTarget, cashbackPercent: settings.cashbackPercent })}
                 >
                   Enviar bienvenida
                 </NoticeButton>
@@ -107,7 +107,7 @@ export default async function NotificationsPage() {
                     service: d.service,
                     days: d.daysSince,
                     cardUrl: cardUrl(d.client.card_token),
-                    stampsLeft: Math.max(settings.loyaltyTarget - 1 - d.client.loyalty_stamps, 0),
+                    stampsLeft: Math.max(settings.manicureTarget - 1 - (d.client.manicure_stamps ?? 0), 0),
                   })}
                 >
                   Recordar

@@ -7,11 +7,11 @@ export function welcomeMessage(p: { name: string; salon: string; cardUrl: string
   return [
     `¡Hola ${first(p.name)}! 💅✨`,
     ``,
-    `Bienvenida a *${p.salon}*. Ya tienes tu tarjeta de fidelidad 💖`,
+    `Bienvenida a *${p.salon}*. Ya tienes tus tarjetas de fidelidad 💖`,
     ``,
-    `🌸 Cada visita suma un sello`,
-    `🎁 Tu cita número ${p.loyaltyTarget} es *GRATIS*`,
-    `✨ Además tienes tarjetas de manicura y pedicura: al completarlas, la siguiente es *GRATIS*`,
+    `💅 Tarjeta de fidelidad en manicura`,
+    `🌸 Tarjeta de fidelidad en pedicura`,
+    `🎁 Cada visita suma un sello y tu ${p.loyaltyTarget}ª es *GRATIS*`,
     ``,
     `Aquí puedes ver tus sellos cuando quieras 👇`,
     p.cardUrl,
@@ -42,8 +42,8 @@ export function maintenanceMessage(p: { name: string; salon: string; service: st
     `Ya pasaron ${p.days} días desde tu ${p.service.toLowerCase()} y es momento del *mantenimiento* para que tus uñas sigan perfectas 💖`,
     ``,
     p.stampsLeft > 0
-      ? `🌸 Te ${p.stampsLeft === 1 ? "falta solo 1 visita" : `faltan ${p.stampsLeft} visitas`} para tu cita GRATIS 🎁`
-      : `🎁 ¡Tu próxima cita es GRATIS!`,
+      ? `🌸 Te ${p.stampsLeft === 1 ? "falta solo 1 sello" : `faltan ${p.stampsLeft} sellos`} para tu manicura GRATIS 🎁`
+      : `🎁 ¡Tu próxima manicura es GRATIS!`,
     ``,
     `Respóndeme con el día y la hora que te acomoden y te aparto tu lugar 📅`,
     ``,

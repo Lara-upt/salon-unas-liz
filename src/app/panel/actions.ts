@@ -38,7 +38,7 @@ export async function registerVisitAction(_: FormState, form: FormData): Promise
     return {
       ok: plan.isFreeLoyalty
         ? "¡Cita gratis registrada! La tarjeta vuelve a empezar."
-        : `Visita registrada. Cobrar ${fmt(plan.paidCents)}. Se sumó un sello.`,
+        : `Visita registrada. Cobrar ${fmt(plan.paidCents)}. Recuerda sellar su tarjeta de manicura o pedicura.`,
     };
   } catch (e) {
     return { error: friendly(e) };

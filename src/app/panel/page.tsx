@@ -26,7 +26,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/panel">)
               <li key={c.id}>
                 <Link href={`/panel/clientas/${c.id}`} className="flex items-center justify-between py-3 hover:text-bosque">
                   <span>{c.name}</span>
-                  <span className="text-sm text-neutral-600">{c.loyalty_stamps} sellos · {c.phone.slice(2)}</span>
+                  <span className="text-sm text-neutral-600">manicura {c.manicure_stamps ?? 0} · pedicura {c.pedicure_stamps ?? 0} · {c.phone.slice(2)}</span>
                 </Link>
               </li>
             ))}

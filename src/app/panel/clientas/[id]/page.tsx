@@ -3,7 +3,7 @@ export const instant = false;
 
 import { notFound } from "next/navigation";
 import { Stamps } from "@/components/stamps";
-import { formatBirthday, formatMoney, loyaltyRewardAvailable } from "@/lib/rules";
+import { formatBirthday, formatMoney } from "@/lib/rules";
 import { getClient, getClientSummary } from "@/lib/salon";
 import { cardUrl } from "@/lib/urls";
 import { NoticeButton } from "@/components/notice-button";
@@ -19,10 +19,9 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
   const summary = await getClientSummary(client);
   const { settings } = summary;
   const url = cardUrl(client.card_token);
-  const reward = loyaltyRewardAvailable(client.loyalty_stamps, settings);
   const cards = [
-    { kind: "manicure", title: "Tarjeta de manicura", name: "manicura", icon: "manicura" as const, stamps: client.manicure_stamps ?? 0, target: settings.manicureTarget },
-    { kind: "pedicure", title: "Tarjeta de pedicura", name: "pedicura", icon: "pedicura" as const, stamps: client.pedicure_stamps ?? 0, target: settings.pedicureTarget },
+    { kind: "manicure", title: "Tarjeta de fidelidad en manicura", name: "manicura", icon: "manicura" as const, stamps: client.manicure_stamps ?? 0, target: settings.manicureTarget },
+    { kind: "pedicure", title: "Tarjeta de fidelidad en pedicura", name: "pedicura", icon: "pedicura" as const, stamps: client.pedicure_stamps ?? 0, target: settings.pedicureTarget },
   ].map((c) => ({ ...c, free: c.stamps >= c.target - 1 }));
 
   return (
@@ -37,16 +36,10 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
             {client.reminders_opt_out && " · no quiere recordatorios"}
           </p>
         </div>
-        <Stamps stamps={client.loyalty_stamps} target={settings.loyaltyTarget} />
-        <p className="text-sm">
-          {reward
-            ? "¡Esta visita le toca gratis!"
-            : `Le faltan ${settings.loyaltyTarget - 1 - client.loyalty_stamps} visitas para su cita gratis.`}
-        </p>
       </section>
 
       <section className="card flex flex-col gap-4">
-        <h2 className="font-semibold">Sellar tarjetas</h2>
+        <h2 className="font-semibold">Tarjetas de fidelidad</h2>
         {cards.map((c) => (
           <div key={c.kind} className="flex flex-col gap-2 rounded-xl border border-beige bg-crema p-3">
             <div className="flex items-center justify-between">
@@ -64,7 +57,7 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
 
       <section className="card">
         <h2 className="mb-3 font-semibold">Registrar visita</h2>
-        <VisitForm clientId={client.id} rewardAvailable={reward} />
+        <VisitForm clientId={client.id} />
       </section>
 
       <section className="card flex flex-col items-center gap-3 text-center">
@@ -75,7 +68,7 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
             kind="welcome"
             clientId={client.id}
             phone={client.phone}
-            text={welcomeMessage({ name: client.name, salon: settings.salonName, cardUrl: url, loyaltyTarget: settings.loyaltyTarget, cashbackPercent: settings.cashbackPercent })}
+            text={welcomeMessage({ name: client.name, salon: settings.salonName, cardUrl: url, loyaltyTarget: settings.manicureTarget, cashbackPercent: settings.cashbackPercent })}
           >
             Enviarle su tarjeta
           </NoticeButton>
@@ -96,7 +89,7 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
               <li key={v.id} className="flex justify-between py-2">
                 <span>
                   {new Date(v.created_at).toLocaleDateString("es-MX", { timeZone: settings.timezone })} · {v.notes ?? v.services?.name ?? "Servicio"}
-                  {v.is_free_loyalty && " · gratis"}
+                  
                 </span>
                 <span className="text-neutral-600">
                   pagó {formatMoney(v.paid_cents)}

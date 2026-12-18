@@ -331,7 +331,7 @@ export async function maintenanceDue(now = new Date()) {
     created_at: string;
     notes: string | null;
     services: { name: string; maintenance_days: number | null } | null;
-    clients: { id: string; name: string; phone: string; card_token: string; loyalty_stamps: number; reminders_opt_out: boolean; maintenance_reminded_at?: string | null };
+    clients: { id: string; name: string; phone: string; card_token: string; loyalty_stamps: number; manicure_stamps?: number; reminders_opt_out: boolean; maintenance_reminded_at?: string | null };
   }[];
   const latest = new Map<string, (typeof visits)[number]>();
   for (const v of visits) if (!latest.has(v.client_id)) latest.set(v.client_id, v);
