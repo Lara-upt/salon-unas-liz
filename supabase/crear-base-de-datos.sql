@@ -299,3 +299,5 @@ end $$;
 -- Nuevo nombre del salón (también se puede cambiar en Ajustes).
 alter table settings alter column salon_name set default 'Gossip with Nails';
 update settings set salon_name = 'Gossip with Nails' where salon_name = 'Uñas Liz';
+-- Para saber qué avisos ya atendió la manicurista (y que el contador de Notificaciones baje).
+alter table clients add column if not exists maintenance_reminded_at timestamptz;

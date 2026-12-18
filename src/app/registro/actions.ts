@@ -14,7 +14,7 @@ const simplify = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().split(/\s+/)[0] ?? "";
 
 const NOT_MATCHING =
-  "Ese número ya tiene una tarjeta, pero los datos no coinciden. Pídele a tu manicurista que te la muestre. 💅";
+  "Ese número ya tiene una tarjeta, pero los datos no coinciden. Pídele a tu manicurista que te la muestre.";
 
 // La clienta escanea el QR del salón y llega aquí.
 // - Nueva: se registra, acepta el aviso de privacidad y ve su tarjeta.

@@ -20,7 +20,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
     </form>
   );
   return (
-    <div className="flex w-full flex-1 flex-col">
+    <div className="panel-bg flex w-full flex-1 flex-col">
       <PanelNav logout={salir} notifications={count} />
       <main className="mx-auto grid w-full max-w-6xl items-start gap-5 p-4 pb-28 sm:p-6 md:pb-6 lg:grid-cols-2">{children}</main>
     </div>

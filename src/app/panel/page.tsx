@@ -11,7 +11,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/panel">)
   return (
     <>
       <section className="card lg:col-span-2">
-        <h2 className="mb-3 font-semibold">🔎 Buscar clienta</h2>
+        <h2 className="mb-3 font-semibold">Buscar clienta</h2>
         <form className="mb-4 flex gap-2">
           <input name="q" defaultValue={search} placeholder="Nombre o teléfono" className="input" autoFocus />
           <button className="btn-secondary">Buscar</button>

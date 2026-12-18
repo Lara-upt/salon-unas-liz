@@ -16,7 +16,7 @@ export default async function RegistroPage() {
   return (
     <main className="mx-auto flex w-full max-w-sm md:max-w-md flex-1 flex-col justify-center gap-4 p-5">
       <div className="text-center">
-        <p className="text-5xl">💅</p>
+        <img src="/ilustraciones/manicurista.svg" alt="" className="mx-auto w-32" />
         <h1 className="mt-2 text-2xl font-semibold text-arena">Tarjeta de fidelidad</h1>
         <p className="mt-2 text-sm text-arena/80">
           Junta sellos en cada visita y en tus citas de manicura y pedicura. Al completar tu tarjeta, la siguiente es gratis.
@@ -24,7 +24,7 @@ export default async function RegistroPage() {
         </p>
       </div>
       <RegistroForm />
-      <ContactSalon phone={settings.whatsappPhone} text="¡Hola! 💅 Quiero agendar una cita." />
+      <ContactSalon phone={settings.whatsappPhone} text="¡Hola! Quiero agendar una cita." />
     </main>
   );
 }

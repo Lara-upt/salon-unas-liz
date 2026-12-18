@@ -6,7 +6,7 @@ import { Stamps } from "@/components/stamps";
 import { formatBirthday, formatMoney, loyaltyRewardAvailable } from "@/lib/rules";
 import { getClient, getClientSummary } from "@/lib/salon";
 import { cardUrl } from "@/lib/urls";
-import { WaButton } from "@/components/wa-button";
+import { NoticeButton } from "@/components/notice-button";
 import { birthdayMessage, welcomeMessage } from "@/lib/messages";
 import { VisitForm } from "./visit-form";
 import { ActionForm } from "@/components/action-form";
@@ -21,8 +21,8 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
   const url = cardUrl(client.card_token);
   const reward = loyaltyRewardAvailable(client.loyalty_stamps, settings);
   const cards = [
-    { kind: "manicure", title: "💅 Tarjeta de manicura", name: "manicura", icon: "✨", stamps: client.manicure_stamps ?? 0, target: settings.manicureTarget },
-    { kind: "pedicure", title: "🦶 Tarjeta de pedicura", name: "pedicura", icon: "🌸", stamps: client.pedicure_stamps ?? 0, target: settings.pedicureTarget },
+    { kind: "manicure", title: "Tarjeta de manicura", name: "manicura", icon: "manicura" as const, stamps: client.manicure_stamps ?? 0, target: settings.manicureTarget },
+    { kind: "pedicure", title: "Tarjeta de pedicura", name: "pedicura", icon: "pedicura" as const, stamps: client.pedicure_stamps ?? 0, target: settings.pedicureTarget },
   ].map((c) => ({ ...c, free: c.stamps >= c.target - 1 }));
 
   return (
@@ -32,7 +32,7 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
           <h1 className="text-2xl font-semibold">{client.name}</h1>
           <p className="text-sm text-neutral-600">
             WhatsApp {client.phone.slice(2)}
-            {client.birthday && ` · 🎂 ${formatBirthday(client.birthday)}`}
+            {client.birthday && ` · cumpleaños ${formatBirthday(client.birthday)}`}
             {client.source === "qr" && " · se registró con el QR"}
             {client.reminders_opt_out && " · no quiere recordatorios"}
           </p>
@@ -40,7 +40,7 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
         <Stamps stamps={client.loyalty_stamps} target={settings.loyaltyTarget} />
         <p className="text-sm">
           {reward
-            ? "🎁 ¡Esta visita le toca gratis!"
+            ? "¡Esta visita le toca gratis!"
             : `Le faltan ${settings.loyaltyTarget - 1 - client.loyalty_stamps} visitas para su cita gratis.`}
         </p>
       </section>
@@ -51,10 +51,10 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
           <div key={c.kind} className="flex flex-col gap-2 rounded-xl border border-beige bg-crema p-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold">{c.title}</h3>
-              <span className="text-xs text-neutral-600">{c.free ? "🎁 Le toca gratis" : `${c.stamps} de ${c.target - 1}`}</span>
+              <span className="text-xs text-neutral-600">{c.free ? "Le toca gratis" : `${c.stamps} de ${c.target - 1}`}</span>
             </div>
             <Stamps stamps={c.stamps} target={c.target} icon={c.icon} />
-            <ActionForm action={stampCardAction} submit={c.free ? `Canjear ${c.name} gratis` : `${c.icon} Sellar ${c.name}`}>
+            <ActionForm action={stampCardAction} submit={c.free ? `Canjear ${c.name} gratis` : `Sellar ${c.name}`}>
               <input type="hidden" name="clientId" value={client.id} />
               <input type="hidden" name="kind" value={c.kind} />
             </ActionForm>
@@ -71,14 +71,16 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
         <h2 className="font-semibold">Su tarjeta</h2>
         <p className="text-sm text-neutral-600">Mándale el link para que vea sus sellos desde su celular.</p>
         <div className="flex flex-wrap justify-center gap-2">
-          <WaButton
+          <NoticeButton
+            kind="welcome"
+            clientId={client.id}
             phone={client.phone}
             text={welcomeMessage({ name: client.name, salon: settings.salonName, cardUrl: url, loyaltyTarget: settings.loyaltyTarget, cashbackPercent: settings.cashbackPercent })}
           >
-            💌 Enviarle su tarjeta
-          </WaButton>
+            Enviarle su tarjeta
+          </NoticeButton>
           {client.birthday && (
-            <WaButton phone={client.phone} text={birthdayMessage({ name: client.name, salon: settings.salonName })}>🎂 Felicitar</WaButton>
+            <NoticeButton kind="birthday" clientId={client.id} phone={client.phone} text={birthdayMessage({ name: client.name, salon: settings.salonName })}>Felicitar</NoticeButton>
           )}
         </div>
         <a className="text-sm text-tinta underline" href={url} target="_blank" rel="noreferrer">Ver como la clienta</a>
@@ -94,7 +96,7 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
               <li key={v.id} className="flex justify-between py-2">
                 <span>
                   {new Date(v.created_at).toLocaleDateString("es-MX", { timeZone: settings.timezone })} · {v.notes ?? v.services?.name ?? "Servicio"}
-                  {v.is_free_loyalty && " 🎁"}
+                  {v.is_free_loyalty && " · gratis"}
                 </span>
                 <span className="text-neutral-600">
                   pagó {formatMoney(v.paid_cents)}

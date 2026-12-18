@@ -1,7 +1,7 @@
 import { waLink } from "@/lib/messages";
 
 /** Botón para que la clienta escriba al salón por WhatsApp. No se muestra si no hay número configurado. */
-export function ContactSalon({ phone, text, label = "💬 Escríbenos por WhatsApp" }: { phone: string | null; text: string; label?: string }) {
+export function ContactSalon({ phone, text, label = "Escríbenos por WhatsApp" }: { phone: string | null; text: string; label?: string }) {
   if (!phone) return null;
   return (
     <a

@@ -48,7 +48,7 @@ export default async function GiftPage({ params }: PageProps<"/regalo/[code]">) 
           settings.whatsappPhone && <div className="mt-5 rounded-xl border-[3px] border-tinta shadow-[4px_4px_0_#121212] [&>a]:rounded-lg">
             <ContactSalon
               phone={settings.whatsappPhone}
-              text={`¡Hola! Soy ${gift.recipient_name} 🎁 Tengo una gift card (${gift.code}) y quiero agendar mi cita.`}
+              text={`¡Hola! Soy ${gift.recipient_name}. Tengo una gift card (${gift.code}) y quiero agendar mi cita.`}
               label="Agendar con mi regalo"
             />
           </div>

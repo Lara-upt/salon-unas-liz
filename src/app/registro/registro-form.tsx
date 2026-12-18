@@ -16,7 +16,7 @@ export function RegistroForm() {
         <input id="phone" name="phone" inputMode="tel" autoComplete="tel" className="input" placeholder="81 1234 5678" required />
       </div>
       <div>
-        <label className="label" htmlFor="birthday">Tu cumpleaños 🎂</label>
+        <label className="label" htmlFor="birthday">Tu cumpleaños</label>
         <input id="birthday" name="birthday" type="date" className="input" required />
         <p className="mt-1 text-xs text-neutral-500">Para mandarte una sorpresa en tu día.</p>
       </div>

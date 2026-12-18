@@ -4,30 +4,35 @@ export const instant = false;
 import Link from "next/link";
 import { connection } from "next/server";
 import { formatBirthday } from "@/lib/rules";
-import { WaButton } from "@/components/wa-button";
+import { NoticeButton } from "@/components/notice-button";
 import { birthdayMessage, maintenanceMessage, welcomeMessage } from "@/lib/messages";
 import { birthdaysInMonth, getSettings, maintenanceDue, recentQrSignups } from "@/lib/salon";
 import { cardUrl } from "@/lib/urls";
 import { localDateKey, zonedParts } from "@/lib/time";
 
-// Avisos para la manicurista: nuevas clientas por QR, cumpleaños y mantenimiento.
+function Count({ n }: { n: number }) {
+  return <span className="ml-2 rounded-full bg-tinta px-2 py-0.5 align-middle text-xs font-semibold text-arena">{n}</span>;
+}
+
+// Avisos pendientes para la manicurista. Al mandar el WhatsApp de un aviso, desaparece y baja el contador.
 export default async function NotificationsPage() {
   await connection();
   const settings = await getSettings();
   const now = new Date();
-  const month = zonedParts(now, settings.timezone).month;
+  const { month, year } = zonedParts(now, settings.timezone);
   const todayMd = localDateKey(now, settings.timezone).slice(5);
-  const [signups, birthdays, due] = await Promise.all([recentQrSignups(14), birthdaysInMonth(month), maintenanceDue(now)]);
+  const [signups, birthdays, due] = await Promise.all([recentQrSignups(14), birthdaysInMonth(month, year), maintenanceDue(now)]);
   const salon = settings.salonName;
   const fmtDate = (iso: string) =>
     new Date(iso).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: settings.timezone });
+
   return (
     <>
       <section className="card">
-        <h2 className="mb-1 font-semibold">📲 Nuevas por QR</h2>
-        <p className="mb-3 text-sm text-neutral-600">Clientas que se registraron escaneando el QR del salón (últimos 14 días).</p>
+        <h2 className="mb-1 font-semibold">Nuevas por QR<Count n={signups.length} /></h2>
+        <p className="mb-3 text-sm text-neutral-600">Se registraron con el QR del salón y aún no les mandas la bienvenida.</p>
         {signups.length === 0 ? (
-          <p className="text-sm text-neutral-600">Aún nadie se ha registrado con el QR.</p>
+          <p className="text-sm text-neutral-600">Todo al día.</p>
         ) : (
           <ul className="divide-y divide-beige/40 text-sm">
             {signups.map((c) => (
@@ -36,17 +41,19 @@ export default async function NotificationsPage() {
                   <span className="font-medium">{c.name}</span>
                   <span className="block text-neutral-600">
                     {c.phone.slice(2)}
-                    {c.birthday && ` · 🎂 ${formatBirthday(c.birthday)}`}
+                    {c.birthday && ` · cumpleaños ${formatBirthday(c.birthday)}`}
                     {` · ${fmtDate(c.created_at)}`}
                   </span>
                 </Link>
-                <WaButton
+                <NoticeButton
                   small
+                  kind="welcome"
+                  clientId={c.id}
                   phone={c.phone}
                   text={welcomeMessage({ name: c.name, salon, cardUrl: cardUrl(c.card_token), loyaltyTarget: settings.loyaltyTarget, cashbackPercent: settings.cashbackPercent })}
                 >
-                  💌 Enviar bienvenida
-                </WaButton>
+                  Enviar bienvenida
+                </NoticeButton>
               </li>
             ))}
           </ul>
@@ -54,18 +61,22 @@ export default async function NotificationsPage() {
       </section>
 
       <section className="card">
-        <h2 className="mb-3 font-semibold">🎂 Cumpleaños de este mes</h2>
+        <h2 className="mb-1 font-semibold">Cumpleaños de este mes<Count n={birthdays.length} /></h2>
+        <p className="mb-3 text-sm text-neutral-600">Clientas que todavía no felicitas este año.</p>
         {birthdays.length === 0 ? (
-          <p className="text-sm text-neutral-600">Nadie cumple años este mes.</p>
+          <p className="text-sm text-neutral-600">Todo al día.</p>
         ) : (
           <ul className="divide-y divide-beige/40 text-sm">
             {birthdays.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <Link href={`/panel/clientas/${c.id}`} className="hover:text-bosque">
-                  {c.name}{c.birthday!.slice(5) === todayMd && " · ¡hoy! 🎉"}
+                  {c.name}
+                  {c.birthday!.slice(5) === todayMd && <span className="ml-1 font-semibold text-bosque">· ¡hoy!</span>}
                   <span className="block text-neutral-600">{formatBirthday(c.birthday!)}</span>
                 </Link>
-                <WaButton small phone={c.phone} text={birthdayMessage({ name: c.name, salon })}>🎂 Felicitar</WaButton>
+                <NoticeButton small kind="birthday" clientId={c.id} phone={c.phone} text={birthdayMessage({ name: c.name, salon })}>
+                  Felicitar
+                </NoticeButton>
               </li>
             ))}
           </ul>
@@ -73,10 +84,10 @@ export default async function NotificationsPage() {
       </section>
 
       <section className="card">
-        <h2 className="mb-1 font-semibold">💅 Le toca mantenimiento</h2>
-        <p className="mb-3 text-sm text-neutral-600">Clientas que ya cumplieron el tiempo desde su última visita y no tienen cita apartada.</p>
+        <h2 className="mb-1 font-semibold">Le toca mantenimiento<Count n={due.length} /></h2>
+        <p className="mb-3 text-sm text-neutral-600">Ya cumplieron el tiempo desde su última visita y no tienen cita apartada.</p>
         {due.length === 0 ? (
-          <p className="text-sm text-neutral-600">Nadie por ahora. ✨</p>
+          <p className="text-sm text-neutral-600">Todo al día.</p>
         ) : (
           <ul className="divide-y divide-beige/40 text-sm">
             {due.map((d) => (
@@ -85,8 +96,10 @@ export default async function NotificationsPage() {
                   {d.client.name}
                   <span className="block text-neutral-600">{d.service} · hace {d.daysSince} días</span>
                 </Link>
-                <WaButton
+                <NoticeButton
                   small
+                  kind="maintenance"
+                  clientId={d.client.id}
                   phone={d.client.phone}
                   text={maintenanceMessage({
                     name: d.client.name,
@@ -97,8 +110,8 @@ export default async function NotificationsPage() {
                     stampsLeft: Math.max(settings.loyaltyTarget - 1 - d.client.loyalty_stamps, 0),
                   })}
                 >
-                  📲 Recordar
-                </WaButton>
+                  Recordar
+                </NoticeButton>
               </li>
             ))}
           </ul>

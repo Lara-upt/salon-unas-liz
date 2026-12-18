@@ -21,6 +21,16 @@ body {
   color: #ece4d4;
 }
 
+/* Fondo del panel: negro con verde y dorado desvanecidos, como la gift card. */
+.panel-bg {
+  background-color: #121212;
+  background-image:
+    radial-gradient(ellipse 60% 45% at 10% 15%, rgba(46, 82, 64, 0.75), transparent 75%),
+    radial-gradient(ellipse 55% 45% at 90% 90%, rgba(156, 127, 79, 0.4), transparent 75%),
+    radial-gradient(ellipse 50% 40% at 85% 20%, rgba(31, 58, 44, 0.6), transparent 75%);
+  background-attachment: fixed;
+}
+
 @media print {
   body { background: #fff; color: #121212; }
   .print-color { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

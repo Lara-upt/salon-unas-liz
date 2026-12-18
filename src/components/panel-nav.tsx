@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
 
 const icon = (d: ReactNode) => (
   <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -31,6 +31,19 @@ export function PanelNav({ logout, notifications = 0 }: { logout: ReactNode; not
       </span>
     ) : null;
   const path = usePathname();
+  const router = useRouter();
+  // Revisa cada minuto si llegaron avisos nuevos (solo con la pestaña a la vista).
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") router.refresh();
+    }, 60_000);
+    const onFocus = () => router.refresh();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [router]);
   const active = (href: string) => (href === "/panel" ? path === "/panel" || path.startsWith("/panel/clientas") : path.startsWith(href));
 
   return (

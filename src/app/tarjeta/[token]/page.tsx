@@ -34,7 +34,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
         <Link href={`/panel/clientas/${client.id}`} className="btn md:col-span-2">Registrar visita de {firstName}</Link>
       )}
       <section className="rounded-3xl bg-gradient-to-br from-tinta to-bosque p-6 text-arena shadow-lg ring-1 ring-beige/20 md:col-span-2">
-        <h1 className="text-2xl font-semibold">Hola, {firstName} 💅</h1>
+        <h1 className="text-2xl font-semibold">Hola, {firstName}</h1>
         <p className="mt-1 text-sm opacity-80">Estas son tus tarjetas de sellos.</p>
       </section>
 
@@ -43,14 +43,14 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
         <Stamps stamps={client.loyalty_stamps} target={settings.loyaltyTarget} />
         <p className="text-sm text-neutral-600">
           {loyaltyRewardAvailable(client.loyalty_stamps, settings)
-            ? "🎁 ¡Tu próxima cita es gratis!"
+            ? "¡Tu próxima cita es gratis!"
             : `Te ${left === 1 ? "falta 1 visita" : `faltan ${left} visitas`} para tu cita gratis.`}
         </p>
       </section>
 
       {[
-        { title: "Tarjeta de manicura", one: "manicura", many: "manicuras", icon: "✨", stamps: client.manicure_stamps ?? 0, target: settings.manicureTarget },
-        { title: "Tarjeta de pedicura", one: "pedicura", many: "pedicuras", icon: "🌸", stamps: client.pedicure_stamps ?? 0, target: settings.pedicureTarget },
+        { title: "Tarjeta de manicura", one: "manicura", many: "manicuras", icon: "manicura" as const, stamps: client.manicure_stamps ?? 0, target: settings.manicureTarget },
+        { title: "Tarjeta de pedicura", one: "pedicura", many: "pedicuras", icon: "pedicura" as const, stamps: client.pedicure_stamps ?? 0, target: settings.pedicureTarget },
       ].map((c) => {
         const left = c.target - 1 - c.stamps;
         return (
@@ -58,7 +58,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
             <h2 className="font-semibold">{c.title}</h2>
             <Stamps stamps={c.stamps} target={c.target} icon={c.icon} />
             <p className="text-sm text-neutral-600">
-              {left <= 0 ? `🎁 ¡Tu próxima ${c.one} es gratis!` : `Te ${left === 1 ? `falta 1 ${c.one}` : `faltan ${left} ${c.many}`} para tu ${c.one} gratis.`}
+              {left <= 0 ? `¡Tu próxima ${c.one} es gratis!` : `Te ${left === 1 ? `falta 1 ${c.one}` : `faltan ${left} ${c.many}`} para tu ${c.one} gratis.`}
             </p>
           </section>
         );
@@ -67,7 +67,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
       <p className="text-center text-xs text-arena/60 md:col-span-2">Tu manicurista pone tus sellos desde su cuenta en cada cita.</p>
 
       <div className="md:col-span-2">
-        <ContactSalon phone={settings.whatsappPhone} text={`¡Hola! Soy ${client.name} 💅 Quiero agendar una cita.`} label="💬 Agendar mi cita por WhatsApp" />
+        <ContactSalon phone={settings.whatsappPhone} text={`¡Hola! Soy ${client.name}. Quiero agendar una cita.`} label="Agendar mi cita por WhatsApp" />
       </div>
 
     </main>

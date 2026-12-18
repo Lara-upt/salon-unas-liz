@@ -24,7 +24,7 @@ export function VisitForm({ clientId, rewardAvailable }: { clientId: string; rew
       {rewardAvailable && (
         <label className="flex items-center gap-2 rounded-xl bg-beige/35 p-3 text-tinta">
           <input type="checkbox" name="useLoyalty" checked={free} onChange={(e) => setFree(e.target.checked)} />
-          🎁 Esta es su cita gratis de la tarjeta de fidelidad
+          Esta es su cita gratis de la tarjeta de fidelidad
         </label>
       )}
     </ActionForm>

@@ -25,6 +25,8 @@ export type Client = {
   birthday: string | null; // YYYY-MM-DD
   source: string; // "panel" | "qr" | "whatsapp"
   welcome_sent_at: string | null;
+  birthday_greeted_year?: number | null;
+  maintenance_reminded_at?: string | null;
   created_at: string;
 };
 
@@ -130,16 +132,17 @@ export async function recentQrSignups(days = 14): Promise<Client[]> {
       .from("clients")
       .select("*")
       .eq("source", "qr")
+      .is("welcome_sent_at", null)
       .gte("created_at", new Date(Date.now() - days * 86_400_000).toISOString())
       .order("created_at", { ascending: false }),
   );
 }
 
-/** Clientas que cumplen años en el mes indicado (1-12). */
-export async function birthdaysInMonth(month: number): Promise<Client[]> {
+/** Clientas que cumplen años en el mes indicado (1-12) y aún no se felicitan este año. */
+export async function birthdaysInMonth(month: number, year = new Date().getFullYear()): Promise<Client[]> {
   const rows = must(await db().from("clients").select("*").not("birthday", "is", null)) as Client[];
   return rows
-    .filter((c) => Number(c.birthday!.slice(5, 7)) === month)
+    .filter((c) => Number(c.birthday!.slice(5, 7)) === month && c.birthday_greeted_year !== year)
     .sort((a, b) => a.birthday!.slice(8).localeCompare(b.birthday!.slice(8)));
 }
 
@@ -320,7 +323,7 @@ export async function maintenanceDue(now = new Date()) {
   const visits = must(
     await db()
       .from("visits")
-      .select("client_id, created_at, notes, services(name, maintenance_days), clients(id, name, phone, card_token, loyalty_stamps, reminders_opt_out)")
+      .select("client_id, created_at, notes, services(name, maintenance_days), clients(*)")
       .gte("created_at", new Date(now.getTime() - 120 * 86_400_000).toISOString())
       .order("created_at", { ascending: false }),
   ) as unknown as {
@@ -328,7 +331,7 @@ export async function maintenanceDue(now = new Date()) {
     created_at: string;
     notes: string | null;
     services: { name: string; maintenance_days: number | null } | null;
-    clients: { id: string; name: string; phone: string; card_token: string; loyalty_stamps: number; reminders_opt_out: boolean };
+    clients: { id: string; name: string; phone: string; card_token: string; loyalty_stamps: number; reminders_opt_out: boolean; maintenance_reminded_at?: string | null };
   }[];
   const latest = new Map<string, (typeof visits)[number]>();
   for (const v of visits) if (!latest.has(v.client_id)) latest.set(v.client_id, v);
@@ -343,6 +346,8 @@ export async function maintenanceDue(now = new Date()) {
   for (const v of latest.values()) {
     const days = v.services ? v.services.maintenance_days : DEFAULT_MAINTENANCE_DAYS;
     if (!days || v.clients.reminders_opt_out || upcoming.has(v.client_id)) continue;
+    // Ya se le recordó después de su última visita: el aviso está atendido.
+    if (v.clients.maintenance_reminded_at && v.clients.maintenance_reminded_at > v.created_at) continue;
     const since = Math.floor((now.getTime() - new Date(v.created_at).getTime()) / 86_400_000);
     if (since < days) continue;
     due.push({ client: v.clients, service: v.services?.name ?? v.notes ?? "uñas", daysSince: since });
@@ -368,8 +373,24 @@ export async function notificationCount(now = new Date()): Promise<number> {
   const settings = await getSettings();
   const [signups, birthdays, due] = await Promise.all([
     recentQrSignups(14),
-    birthdaysInMonth(zonedParts(now, settings.timezone).month),
+    birthdaysInMonth(zonedParts(now, settings.timezone).month, zonedParts(now, settings.timezone).year),
     maintenanceDue(now),
   ]);
   return signups.length + birthdays.length + due.length;
+}
+
+export type NoticeKind = "welcome" | "birthday" | "maintenance";
+
+/** Marca un aviso como atendido para que baje el contador de Notificaciones. */
+export async function markNotice(kind: NoticeKind, clientId: string, now = new Date()) {
+  const { zonedParts } = await import("./time");
+  const settings = await getSettings();
+  const patch =
+    kind === "welcome"
+      ? { welcome_sent_at: now.toISOString() }
+      : kind === "birthday"
+        ? { birthday_greeted_year: zonedParts(now, settings.timezone).year }
+        : { maintenance_reminded_at: now.toISOString() };
+  const { error } = await db().from("clients").update(patch).eq("id", clientId);
+  if (error) throw new Error(error.message);
 }

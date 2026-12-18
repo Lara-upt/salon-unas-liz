@@ -239,10 +239,22 @@ export async function stampCardAction(_: FormState, form: FormData): Promise<For
     revalidatePath(`/panel/clientas/${clientId}`);
     return {
       ok: r.free
-        ? `🎁 ¡${name[0].toUpperCase()}${name.slice(1)} gratis canjeada! La tarjeta vuelve a empezar.`
+        ? `¡${name[0].toUpperCase()}${name.slice(1)} gratis canjeada! La tarjeta vuelve a empezar.`
         : `Sello de ${name} puesto: ${r.stamps} de ${r.target - 1}.${r.stamps >= r.target - 1 ? ` ¡La próxima ${name} es gratis!` : ""}`,
     };
   } catch (e) {
     return { error: friendly(e) };
   }
+}
+
+/** La manicurista ya mandó el WhatsApp de un aviso: se quita de Notificaciones y baja el contador. */
+export async function markNoticeAction(kind: "welcome" | "birthday" | "maintenance", clientId: string) {
+  await requireOwner();
+  const { markNotice } = await import("@/lib/salon");
+  try {
+    await markNotice(kind, clientId);
+  } catch (e) {
+    console.error("markNotice", e);
+  }
+  revalidatePath("/panel", "layout");
 }
