@@ -2,11 +2,9 @@
 export const instant = false;
 
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactSalon } from "@/components/contact-salon";
 import { Stamps } from "@/components/stamps";
-import { isOwner } from "@/lib/auth";
 import { getClientByToken, getClientSummary } from "@/lib/salon";
 
 export const metadata: Metadata = { title: "Mi tarjeta · Gossip with Nails", robots: { index: false } };
@@ -17,7 +15,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
   const nueva = (await searchParams).nueva === "1";
   const client = await getClientByToken(token);
   if (!client) notFound();
-  const [summary, owner] = await Promise.all([getClientSummary(client), isOwner()]);
+  const summary = await getClientSummary(client);
   const { settings } = summary;
   const firstName = client.name.split(" ")[0];
 
@@ -27,9 +25,6 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
         <p className="rounded-xl bg-tarjeta p-3 text-sm text-bosque md:col-span-2">
           ¡Listo! Esta es tu tarjeta y también te la mandamos por WhatsApp. Guarda este link o agrégalo a tu pantalla de inicio (menú del navegador → “Agregar a inicio”) para verla cuando quieras.
         </p>
-      )}
-      {owner && (
-        <Link href={`/panel/clientas/${client.id}`} className="btn md:col-span-2">Sellar tarjetas de {firstName}</Link>
       )}
       <section className="rounded-3xl bg-gradient-to-br from-tinta to-bosque p-6 text-arena shadow-lg ring-1 ring-beige/20 md:col-span-2">
         <h1 className="text-2xl font-semibold">Hola, {firstName}</h1>

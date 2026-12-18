@@ -26,20 +26,30 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
 
   return (
     <>
-      <section className="card flex flex-col gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">{client.name}</h1>
-          <p className="text-sm text-neutral-600">
-            WhatsApp {client.phone.slice(2)}
-            {client.birthday && ` · cumpleaños ${formatBirthday(client.birthday)}`}
-            {client.source === "qr" && " · se registró con el QR"}
-            {client.reminders_opt_out && " · no quiere recordatorios"}
-          </p>
+      <section className="card flex flex-col gap-4 lg:col-span-2">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-beige pb-4">
+          <div>
+            <h1 className="text-2xl font-semibold">{client.name}</h1>
+            {(client.source === "qr" || client.reminders_opt_out) && (
+              <p className="text-xs text-neutral-600">
+                {client.source === "qr" && "Se registró con el QR"}
+                {client.source === "qr" && client.reminders_opt_out && " · "}
+                {client.reminders_opt_out && "No quiere recordatorios"}
+              </p>
+            )}
+          </div>
+          <dl className="flex flex-wrap gap-2 text-sm">
+            <div className="rounded-xl bg-crema px-3 py-1.5">
+              <dt className="text-[11px] uppercase tracking-wide text-neutral-600">Teléfono</dt>
+              <dd className="font-medium">{client.phone.slice(2)}</dd>
+            </div>
+            <div className="rounded-xl bg-crema px-3 py-1.5">
+              <dt className="text-[11px] uppercase tracking-wide text-neutral-600">Cumpleaños</dt>
+              <dd className="font-medium">{client.birthday ? formatBirthday(client.birthday) : "Sin registrar"}</dd>
+            </div>
+          </dl>
         </div>
-      </section>
-
-      <section className="card flex flex-col gap-4">
-        <h2 className="font-semibold">Tarjetas de fidelidad</h2>
+        <div className="grid gap-3 md:grid-cols-2">
         {cards.map((c) => (
           <div key={c.kind} className="flex flex-col gap-2 rounded-xl border border-beige bg-crema p-3">
             <div className="flex items-center justify-between">
@@ -53,6 +63,7 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
             </ActionForm>
           </div>
         ))}
+        </div>
       </section>
 
       <section className="card">

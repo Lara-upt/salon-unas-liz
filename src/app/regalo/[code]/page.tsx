@@ -8,7 +8,17 @@ import { formatMoney } from "@/lib/rules";
 import { findGiftCard, getSettings, listServices } from "@/lib/salon";
 import { Tag, Wall } from "@/components/grafiti";
 
-export const metadata: Metadata = { title: "Tienes un regalo · Gossip with Nails", robots: { index: false } };
+export async function generateMetadata({ params }: PageProps<"/regalo/[code]">): Promise<Metadata> {
+  const { code } = await params;
+  const gift = await findGiftCard(decodeURIComponent(code));
+  const title = gift ? `¡${gift.recipient_name}, tienes un regalo!` : "Tienes un regalo";
+  return {
+    title: `${title} · Gossip with Nails`,
+    description: gift ? `De parte de ${gift.buyer_name}. Ábrelo para ver tu regalo y agendar tu cita.` : undefined,
+    robots: { index: false },
+    openGraph: { title, siteName: "Gossip with Nails", type: "website" },
+  };
+}
 
 export default async function GiftPage({ params }: PageProps<"/regalo/[code]">) {
   const { code } = await params;
@@ -33,9 +43,8 @@ export default async function GiftPage({ params }: PageProps<"/regalo/[code]">) 
       <section className="card border-[3px] border-tinta px-5 py-6 text-center">
         <div className="-rotate-[1.5deg] rounded-2xl border-[3px] border-tinta bg-crema p-5 shadow-[6px_6px_0_#cbb994]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ilustraciones/regalo.svg" alt="" className="mx-auto w-24 rotate-6" />
-          <p className="mt-1 font-grafiti text-[34px] leading-tight text-bosque">{what}</p>
-          <p className="mb-3 mt-2 text-sm text-neutral-600">
+          <img src={`/regalo/${encodeURIComponent(gift.code)}/opengraph-image`} alt={what} className="w-full rounded-xl" width={1200} height={630} />
+          <p className="mb-3 mt-3 text-sm text-neutral-600">
             {gift.amount_cents > 0 && `Valor ${formatMoney(gift.amount_cents)} · `}válida hasta el {until}
           </p>
           <p className="font-marker text-[15px] text-oro">tu código</p>

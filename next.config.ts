@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Archivos que la imagen del regalo lee del disco.
+  outputFileTracingIncludes: {
+    "/regalo/[code]/opengraph-image": ["./src/app/fonts/*.ttf", "./public/ilustraciones/regalo.svg"],
+  },
   async headers() {
     return [
       {

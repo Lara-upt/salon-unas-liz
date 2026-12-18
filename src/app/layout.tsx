@@ -10,6 +10,9 @@ const grafiti = localFont({ src: "./fonts/SedgwickAveDisplay.woff2", variable: "
 const marker = localFont({ src: "./fonts/PermanentMarker.woff2", variable: "--font-marker-src", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
+  ),
   title: "Gossip with Nails",
   description: "Tarjetas de sellos y gift cards de Gossip with Nails",
 };
