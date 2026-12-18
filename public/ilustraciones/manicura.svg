@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Manicura">
+  <rect x="14" y="14" width="8" height="26" rx="4" fill="#e8c4a8"/>
+  <rect x="24" y="8" width="8" height="32" rx="4" fill="#e8c4a8"/>
+  <rect x="34" y="10" width="8" height="30" rx="4" fill="#e8c4a8"/>
+  <rect x="44" y="16" width="7" height="24" rx="3.5" fill="#e8c4a8"/>
+  <path d="M10 36c0-4 3-6 7-6h30c4 0 6 3 6 7v5c0 10-8 18-18 18h-6C17 60 10 52 10 42z" fill="#e8c4a8"/>
+  <path d="M8 40c2-6 8-8 12-4l4 6" fill="none" stroke="#d9a988" stroke-width="3" stroke-linecap="round"/>
+  <rect x="15.5" y="15" width="5" height="8" rx="2.5" fill="#1f3a2c"/>
+  <rect x="25.5" y="9" width="5" height="8" rx="2.5" fill="#1f3a2c"/>
+  <rect x="35.5" y="11" width="5" height="8" rx="2.5" fill="#1f3a2c"/>
+  <rect x="45" y="17" width="5" height="7" rx="2.5" fill="#1f3a2c"/>
+  <path d="M54 6l1.5 3.5L59 11l-3.5 1.5L54 16l-1.5-3.5L49 11l3.5-1.5z" fill="#cbb994"/>
+</svg>

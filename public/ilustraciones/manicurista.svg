@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Manicurista pintando uñas">
+  <defs><clipPath id="c"><circle cx="200" cy="200" r="188"/></clipPath></defs>
+  <circle cx="200" cy="200" r="190" fill="#1f3a2c"/>
+  <g clip-path="url(#c)">
+  <!-- cabello atrás -->
+  <path d="M120 175c0-62 36-100 82-100s82 38 82 100c0 40-8 70-18 95H138c-10-25-18-55-18-95z" fill="#121212"/>
+  <!-- cuello y cuerpo -->
+  <path d="M180 220h44v34h-44z" fill="#d9a988"/>
+  <path d="M96 400c0-80 46-140 104-140s104 60 104 140z" fill="#ece4d4"/>
+  <path d="M170 262l30 30 30-30" fill="none" stroke="#cbb994" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- cara -->
+  <ellipse cx="202" cy="172" rx="52" ry="60" fill="#e8c4a8"/>
+  <!-- fleco -->
+  <path d="M148 160c6-50 38-74 70-72 32 2 48 28 40 60-22-28-60-34-110 12z" fill="#121212"/>
+  <!-- chongo -->
+  <circle cx="202" cy="84" r="26" fill="#121212"/>
+  <!-- ojos cerrados, cejas, boca -->
+  <path d="M176 178q9 7 18 0M212 178q9 7 18 0" fill="none" stroke="#121212" stroke-width="4" stroke-linecap="round"/>
+  <path d="M190 206q12 9 24 0" fill="none" stroke="#9c5a4f" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="172" cy="196" r="8" fill="#d9a988" opacity=".7"/>
+  <circle cx="234" cy="196" r="8" fill="#d9a988" opacity=".7"/>
+  <!-- aretes -->
+  <circle cx="150" cy="190" r="6" fill="#cbb994"/><circle cx="254" cy="190" r="6" fill="#cbb994"/>
+  <!-- mano con uñas -->
+  <g transform="translate(262 322) rotate(-22)">
+    <rect x="-6" y="-58" width="20" height="62" rx="10" fill="#e8c4a8"/>
+    <rect x="18" y="-70" width="20" height="74" rx="10" fill="#e8c4a8"/>
+    <rect x="42" y="-62" width="20" height="66" rx="10" fill="#e8c4a8"/>
+    <rect x="-10" y="-8" width="78" height="60" rx="24" fill="#e8c4a8"/>
+    <rect x="-3" y="-56" width="14" height="18" rx="7" fill="#1f3a2c" stroke="#cbb994" stroke-width="2"/>
+    <rect x="21" y="-68" width="14" height="18" rx="7" fill="#1f3a2c" stroke="#cbb994" stroke-width="2"/>
+    <rect x="45" y="-60" width="14" height="18" rx="7" fill="#1f3a2c" stroke="#cbb994" stroke-width="2"/>
+  </g>
+  <!-- pincel de esmalte -->
+  <g transform="translate(150 350) rotate(-30)">
+    <rect x="0" y="-8" width="70" height="16" rx="8" fill="#121212"/>
+    <rect x="66" y="-5" width="22" height="10" rx="5" fill="#cbb994"/>
+    <path d="M88 -5l14 5-14 5z" fill="#1f3a2c"/>
+  </g>
+  </g>
+  <circle cx="200" cy="200" r="190" fill="none" stroke="#cbb994" stroke-width="4"/>
+  <!-- destellos -->
+  <path d="M310 110l6 14 14 6-14 6-6 14-6-14-14-6 14-6z" fill="#cbb994"/>
+  <path d="M92 120l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#cbb994"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pedicura">
+  <path d="M17 24c0-7 6-11 14-11s15 4 15 12c0 7-3 11-3 17 0 6 4 8 4 13 0 4-4 7-10 7H25c-6 0-9-4-8-9 1-5 4-8 4-14 0-5-4-8-4-15z" fill="#e8c4a8"/>
+  <ellipse cx="22" cy="13" rx="5.5" ry="6" fill="#e8c4a8"/>
+  <ellipse cx="31" cy="10" rx="4.2" ry="4.8" fill="#e8c4a8"/>
+  <ellipse cx="38.5" cy="11" rx="3.8" ry="4.3" fill="#e8c4a8"/>
+  <ellipse cx="44.5" cy="14" rx="3.3" ry="3.8" fill="#e8c4a8"/>
+  <ellipse cx="49" cy="18.5" rx="2.8" ry="3.2" fill="#e8c4a8"/>
+  <ellipse cx="22" cy="11" rx="3.4" ry="3.2" fill="#1f3a2c"/>
+  <ellipse cx="31" cy="8.5" rx="2.6" ry="2.5" fill="#1f3a2c"/>
+  <ellipse cx="38.5" cy="9.6" rx="2.3" ry="2.2" fill="#1f3a2c"/>
+  <ellipse cx="44.5" cy="12.8" rx="2" ry="1.9" fill="#1f3a2c"/>
+  <ellipse cx="49" cy="17.5" rx="1.6" ry="1.6" fill="#1f3a2c"/>
+  <path d="M55 32l1.5 3.5L60 37l-3.5 1.5L55 42l-1.5-3.5L50 37l3.5-1.5z" fill="#cbb994"/>
+</svg>
