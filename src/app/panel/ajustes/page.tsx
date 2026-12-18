@@ -46,6 +46,7 @@ export default async function SettingsPage() {
           <div><label className="label" htmlFor="cm">Vence en (meses)</label><input id="cm" name="cashbackMonths" type="number" defaultValue={settings.cashbackExpiryMonths} className="input" /></div>
           <div><label className="label" htmlFor="lt">Cita gratis número</label><input id="lt" name="loyaltyTarget" type="number" defaultValue={settings.loyaltyTarget} className="input" /></div>
           <div><label className="label" htmlFor="mt">Manicura gratis número</label><input id="mt" name="manicureTarget" type="number" min={2} max={20} defaultValue={settings.manicureTarget} className="input" /></div>
+          <div><label className="label" htmlFor="pt">Pedicura gratis número</label><input id="pt" name="pedicureTarget" type="number" min={2} max={20} defaultValue={settings.pedicureTarget} className="input" /></div>
         </ActionForm>
       </section>
 

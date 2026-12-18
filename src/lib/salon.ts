@@ -20,6 +20,7 @@ export type Client = {
   card_token: string;
   loyalty_stamps: number;
   manicure_stamps?: number;
+  pedicure_stamps?: number;
   reminders_opt_out: boolean;
   birthday: string | null; // YYYY-MM-DD
   source: string; // "panel" | "qr" | "whatsapp"
@@ -54,7 +55,7 @@ export type GiftCard = {
   created_at: string;
 };
 
-export async function getSettings(): Promise<Settings & { timezone: string; salonName: string; whatsappPhone: string | null; manicureTarget: number }> {
+export async function getSettings(): Promise<Settings & { timezone: string; salonName: string; whatsappPhone: string | null; manicureTarget: number; pedicureTarget: number }> {
   const row = must(await db().from("settings").select("*").eq("id", 1).single());
   return {
     cashbackPercent: Number(row.cashback_percent),
@@ -65,6 +66,7 @@ export async function getSettings(): Promise<Settings & { timezone: string; salo
     salonName: row.salon_name,
     whatsappPhone: row.whatsapp_phone ?? null,
     manicureTarget: row.manicure_target ?? 6,
+    pedicureTarget: row.pedicure_target ?? 6,
   };
 }
 
@@ -348,12 +350,26 @@ export async function maintenanceDue(now = new Date()) {
   return due.sort((a, b) => b.daysSince - a.daysSince);
 }
 
-/** Sella la tarjeta de manicura (o canjea la gratis). Si viene de la agenda, marca la cita como atendida. */
-export async function stampManicure(clientId: string, appointmentId?: string): Promise<{ free: boolean; stamps: number; target: number }> {
-  const { data, error } = await db().rpc("stamp_manicure", { p_client_id: clientId, p_appointment_id: appointmentId ?? null });
+export type StampKind = "manicure" | "pedicure";
+
+/** Sella la tarjeta de manicura o pedicura (o canjea la gratis). Si viene de la agenda, marca la cita como atendida. */
+export async function stampCard(clientId: string, kind: StampKind, appointmentId?: string): Promise<{ free: boolean; stamps: number; target: number }> {
+  const { data, error } = await db().rpc("stamp_card", { p_client_id: clientId, p_kind: kind, p_appointment_id: appointmentId ?? null });
   if (error) {
-    if (/stamp_manicure|manicure/.test(error.message)) throw new RuleError("Falta actualizar la base de datos (SQL de la tarjeta de manicura).");
+    if (/stamp_card|pedicure|manicure/.test(error.message)) throw new RuleError("Falta actualizar la base de datos (SQL de las tarjetas de manicura y pedicura).");
     throw new Error(error.message);
   }
   return data as { free: boolean; stamps: number; target: number };
+}
+
+/** Cuántos avisos hay en Notificaciones: nuevas por QR (14 días), cumpleaños del mes y mantenimiento. */
+export async function notificationCount(now = new Date()): Promise<number> {
+  const { zonedParts } = await import("./time");
+  const settings = await getSettings();
+  const [signups, birthdays, due] = await Promise.all([
+    recentQrSignups(14),
+    birthdaysInMonth(zonedParts(now, settings.timezone).month),
+    maintenanceDue(now),
+  ]);
+  return signups.length + birthdays.length + due.length;
 }

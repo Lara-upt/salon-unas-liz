@@ -148,3 +148,16 @@ describe("tarjeta de manicura", () => {
     expect(free.rows[0].r).toMatchObject({ free: true, stamps: 0 });
   });
 });
+
+describe("tarjetas de manicura y pedicura", () => {
+  it("lleva cada tarjeta por separado", async () => {
+    const r = await pg.query<{ id: string }>("insert into clients (name, phone) values ('Pedi', '528100000002') returning id");
+    const id = r.rows[0].id;
+    await pg.query("select stamp_card($1, 'pedicure')", [id]);
+    await pg.query("select stamp_card($1, 'pedicure')", [id]);
+    await pg.query("select stamp_card($1, 'manicure')", [id]);
+    const c = await pg.query<{ manicure_stamps: number; pedicure_stamps: number }>("select manicure_stamps, pedicure_stamps from clients where id = $1", [id]);
+    expect(c.rows[0]).toEqual({ manicure_stamps: 1, pedicure_stamps: 2 });
+    await expect(pg.query("select stamp_card($1, 'otra')", [id])).rejects.toThrow();
+  });
+});

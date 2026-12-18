@@ -5,12 +5,12 @@ import { notFound } from "next/navigation";
 import { Stamps } from "@/components/stamps";
 import { formatBirthday, formatMoney, loyaltyRewardAvailable } from "@/lib/rules";
 import { getClient, getClientSummary } from "@/lib/salon";
-import { cardUrl, qrDataUrl } from "@/lib/urls";
+import { cardUrl } from "@/lib/urls";
 import { WaButton } from "@/components/wa-button";
 import { birthdayMessage, welcomeMessage } from "@/lib/messages";
 import { VisitForm } from "./visit-form";
 import { ActionForm } from "@/components/action-form";
-import { stampManicureAction } from "../../actions";
+import { stampCardAction } from "../../actions";
 
 export default async function ClientPage({ params }: PageProps<"/panel/clientas/[id]">) {
   const { id } = await params;
@@ -19,11 +19,11 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
   const summary = await getClientSummary(client);
   const { settings } = summary;
   const url = cardUrl(client.card_token);
-  const qr = await qrDataUrl(url);
   const reward = loyaltyRewardAvailable(client.loyalty_stamps, settings);
-  const mani = client.manicure_stamps ?? 0;
-  const maniTarget = settings.manicureTarget;
-  const maniFree = mani >= maniTarget - 1;
+  const cards = [
+    { kind: "manicure", title: "💅 Tarjeta de manicura", name: "manicura", icon: "✨", stamps: client.manicure_stamps ?? 0, target: settings.manicureTarget },
+    { kind: "pedicure", title: "🦶 Tarjeta de pedicura", name: "pedicura", icon: "🌸", stamps: client.pedicure_stamps ?? 0, target: settings.pedicureTarget },
+  ].map((c) => ({ ...c, free: c.stamps >= c.target - 1 }));
 
   return (
     <>
@@ -45,15 +45,21 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
         </p>
       </section>
 
-      <section className="card flex flex-col gap-3">
-        <h2 className="font-semibold">💅 Tarjeta de manicura</h2>
-        <Stamps stamps={mani} target={maniTarget} icon="✨" />
-        <p className="text-sm">
-          {maniFree ? "🎁 ¡Esta manicura le toca gratis!" : `Le faltan ${maniTarget - 1 - mani} manicuras para la gratis.`}
-        </p>
-        <ActionForm action={stampManicureAction} submit={maniFree ? "Canjear manicura gratis" : "Poner sello de manicura"}>
-          <input type="hidden" name="clientId" value={client.id} />
-        </ActionForm>
+      <section className="card flex flex-col gap-4">
+        <h2 className="font-semibold">Sellar tarjetas</h2>
+        {cards.map((c) => (
+          <div key={c.kind} className="flex flex-col gap-2 rounded-xl border border-beige bg-crema p-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold">{c.title}</h3>
+              <span className="text-xs text-neutral-600">{c.free ? "🎁 Le toca gratis" : `${c.stamps} de ${c.target - 1}`}</span>
+            </div>
+            <Stamps stamps={c.stamps} target={c.target} icon={c.icon} />
+            <ActionForm action={stampCardAction} submit={c.free ? `Canjear ${c.name} gratis` : `${c.icon} Sellar ${c.name}`}>
+              <input type="hidden" name="clientId" value={client.id} />
+              <input type="hidden" name="kind" value={c.kind} />
+            </ActionForm>
+          </div>
+        ))}
       </section>
 
       <section className="card">
@@ -62,9 +68,8 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
       </section>
 
       <section className="card flex flex-col items-center gap-3 text-center">
-        <h2 className="font-semibold">Su tarjeta QR</h2>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={qr} alt="QR de la tarjeta" className="w-48" />
+        <h2 className="font-semibold">Su tarjeta</h2>
+        <p className="text-sm text-neutral-600">Mándale el link para que vea sus sellos desde su celular.</p>
         <div className="flex flex-wrap justify-center gap-2">
           <WaButton
             phone={client.phone}

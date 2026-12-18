@@ -9,7 +9,6 @@ import { Stamps } from "@/components/stamps";
 import { isOwner } from "@/lib/auth";
 import { loyaltyRewardAvailable } from "@/lib/rules";
 import { getClientByToken, getClientSummary } from "@/lib/salon";
-import { cardUrl, qrDataUrl } from "@/lib/urls";
 
 export const metadata: Metadata = { title: "Mi tarjeta · Uñas Liz", robots: { index: false } };
 
@@ -19,16 +18,10 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
   const nueva = (await searchParams).nueva === "1";
   const client = await getClientByToken(token);
   if (!client) notFound();
-  const [summary, owner, qr] = await Promise.all([
-    getClientSummary(client),
-    isOwner(),
-    qrDataUrl(cardUrl(client.card_token)),
-  ]);
+  const [summary, owner] = await Promise.all([getClientSummary(client), isOwner()]);
   const { settings } = summary;
   const left = settings.loyaltyTarget - 1 - client.loyalty_stamps;
   const firstName = client.name.split(" ")[0];
-  const mani = client.manicure_stamps ?? 0;
-  const maniLeft = settings.manicureTarget - 1 - mani;
 
   return (
     <main className="mx-auto grid w-full max-w-sm content-start gap-4 p-5 md:max-w-3xl md:grid-cols-2">
@@ -55,23 +48,27 @@ export default async function CardPage({ params, searchParams }: PageProps<"/tar
         </p>
       </section>
 
-      <section className="card flex flex-col gap-3">
-        <h2 className="font-semibold">Tarjeta de manicura</h2>
-        <Stamps stamps={mani} target={settings.manicureTarget} icon="✨" />
-        <p className="text-sm text-neutral-600">
-          {maniLeft <= 0
-            ? "🎁 ¡Tu próxima manicura es gratis!"
-            : `Te ${maniLeft === 1 ? "falta 1 manicura" : `faltan ${maniLeft} manicuras`} para tu manicura gratis.`}
-        </p>
-      </section>
+      {[
+        { title: "Tarjeta de manicura", one: "manicura", many: "manicuras", icon: "✨", stamps: client.manicure_stamps ?? 0, target: settings.manicureTarget },
+        { title: "Tarjeta de pedicura", one: "pedicura", many: "pedicuras", icon: "🌸", stamps: client.pedicure_stamps ?? 0, target: settings.pedicureTarget },
+      ].map((c) => {
+        const left = c.target - 1 - c.stamps;
+        return (
+          <section key={c.title} className="card flex flex-col gap-3">
+            <h2 className="font-semibold">{c.title}</h2>
+            <Stamps stamps={c.stamps} target={c.target} icon={c.icon} />
+            <p className="text-sm text-neutral-600">
+              {left <= 0 ? `🎁 ¡Tu próxima ${c.one} es gratis!` : `Te ${left === 1 ? `falta 1 ${c.one}` : `faltan ${left} ${c.many}`} para tu ${c.one} gratis.`}
+            </p>
+          </section>
+        );
+      })}
 
-      <section className="card flex flex-col items-center gap-2 text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={qr} alt="Tu código QR" className="w-44" />
-        <p className="text-xs text-neutral-600">Muestra este código en el salón para sumar tu sello.</p>
-      </section>
+      <p className="text-center text-xs text-arena/60 md:col-span-2">Tu manicurista pone tus sellos desde su cuenta en cada cita.</p>
 
-      <ContactSalon phone={settings.whatsappPhone} text={`¡Hola! Soy ${client.name} 💅 Quiero agendar una cita.`} label="💬 Agendar mi cita por WhatsApp" />
+      <div className="md:col-span-2">
+        <ContactSalon phone={settings.whatsappPhone} text={`¡Hola! Soy ${client.name} 💅 Quiero agendar una cita.`} label="💬 Agendar mi cita por WhatsApp" />
+      </div>
 
     </main>
   );

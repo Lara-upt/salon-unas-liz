@@ -11,7 +11,7 @@ export function welcomeMessage(p: { name: string; salon: string; cardUrl: string
     ``,
     `🌸 Cada visita suma un sello`,
     `🎁 Tu cita número ${p.loyaltyTarget} es *GRATIS*`,
-    `✨ Y con tu tarjeta de manicura, al completarla tu siguiente manicura es *GRATIS*`,
+    `✨ Además tienes tarjetas de manicura y pedicura: al completarlas, la siguiente es *GRATIS*`,
     ``,
     `Aquí puedes ver tus sellos cuando quieras 👇`,
     p.cardUrl,

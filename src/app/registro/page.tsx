@@ -19,7 +19,7 @@ export default async function RegistroPage() {
         <p className="text-5xl">💅</p>
         <h1 className="mt-2 text-2xl font-semibold text-arena">Tarjeta de fidelidad</h1>
         <p className="mt-2 text-sm text-arena/80">
-          Junta sellos en cada visita y en tus citas de manicura. Al completar tu tarjeta, la siguiente es gratis.
+          Junta sellos en cada visita y en tus citas de manicura y pedicura. Al completar tu tarjeta, la siguiente es gratis.
           Sin descargar nada.
         </p>
       </div>
