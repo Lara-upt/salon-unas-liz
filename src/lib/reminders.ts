@@ -6,10 +6,10 @@ import { formatLocal, localDateKey, zonedParts, zonedToUtc } from "./time";
 import { sendTemplate } from "./whatsapp";
 
 // Plantillas que la dueña debe crear y que Meta debe aprobar (categoría "Utilidad"):
-//  recordatorio_cita:          "Hola {{1}} 💅 Te recordamos tu cita de {{2}} el {{3}} en Uñas Liz. Si no puedes venir, respóndenos por aquí."
+//  recordatorio_cita:          "Hola {{1}} 💅 Te recordamos tu cita de {{2}} el {{3}} en Gossip with Nails. Si no puedes venir, respóndenos por aquí."
 //  recordatorio_mantenimiento: "Hola {{1}} 💅 Ya toca el mantenimiento de tu {{2}}. Respóndenos para agendar tu cita. Para no recibir recordatorios escribe BAJA."
 export const TEMPLATE_APPOINTMENT = process.env.WA_TEMPLATE_CITA ?? "recordatorio_cita";
-//  feliz_cumpleanos:           "¡Feliz cumpleaños, {{1}}! 🎂💅 Todo el equipo de Uñas Liz te desea un día precioso. Te esperamos para consentirte."
+//  feliz_cumpleanos:           "¡Feliz cumpleaños, {{1}}! 🎂💅 Todo el equipo de Gossip with Nails te desea un día precioso. Te esperamos para consentirte."
 export const TEMPLATE_BIRTHDAY = process.env.WA_TEMPLATE_CUMPLEANOS ?? "feliz_cumpleanos";
 export const TEMPLATE_MAINTENANCE = process.env.WA_TEMPLATE_MANTENIMIENTO ?? "recordatorio_mantenimiento";
 

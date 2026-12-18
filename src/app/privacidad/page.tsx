@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Aviso de privacidad · Uñas Liz" };
+export const metadata: Metadata = { title: "Aviso de privacidad · Gossip with Nails" };
 
 // Aviso de privacidad integral (LFPDPPP, México).
 // Antes de usarlo en serio, cambia los datos marcados con [ ] por los reales del salón.
@@ -19,7 +19,7 @@ export default function PrivacidadPage() {
       <section className="space-y-2">
         <h2 className="font-semibold text-beige">¿Quién es responsable de tus datos?</h2>
         <p>
-          {RESPONSABLE}, con domicilio en {DOMICILIO}, que opera el salón “Uñas Liz”, es responsable del uso y
+          {RESPONSABLE}, con domicilio en {DOMICILIO}, que opera el salón “Gossip with Nails”, es responsable del uso y
           protección de tus datos personales.
         </p>
       </section>

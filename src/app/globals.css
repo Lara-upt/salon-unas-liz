@@ -3,6 +3,8 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-grafiti: var(--font-grafiti-src);
+  --font-marker: var(--font-marker-src);
   /* Colores de la marca: negro, verde oscuro y beige */
   --color-tinta: #121212;
   --color-bosque: #1f3a2c;
@@ -21,6 +23,7 @@ body {
 
 @media print {
   body { background: #fff; color: #121212; }
+  .print-color { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 @layer components {
@@ -29,6 +32,7 @@ body {
 
 @media print {
   body { background: #fff; color: #121212; }
+  .print-color { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 .btn {

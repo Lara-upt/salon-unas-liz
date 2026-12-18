@@ -5,7 +5,7 @@ import { cardUrl, giftUrl } from "./urls";
 import { sendTemplate } from "./whatsapp";
 
 // Plantilla (categoría Utilidad) que la dueña crea en Meta:
-//  bienvenida: "¡Hola {{1}}! 💅 Bienvenida a Uñas Liz. Aquí está tu tarjeta de fidelidad con tus sellos y tu cashback: {{2}}"
+//  bienvenida: "¡Hola {{1}}! 💅 Bienvenida a Gossip with Nails. Aquí está tu tarjeta de fidelidad con tus sellos y tu cashback: {{2}}"
 export const TEMPLATE_WELCOME = process.env.WA_TEMPLATE_BIENVENIDA ?? "bienvenida";
 
 export const whatsappEnabled = () => Boolean(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID);
@@ -23,7 +23,7 @@ export async function sendWelcome(client: Client) {
 }
 
 // Plantilla (categoría Utilidad o Marketing) para avisar del regalo:
-//  regalo: "¡Hola {{1}}! 🎁 {{2}} te regaló en Uñas Liz: {{3}}. Válido hasta el {{4}}. Mira tu regalo y agenda aquí: {{5}}"
+//  regalo: "¡Hola {{1}}! 🎁 {{2}} te regaló en Gossip with Nails: {{3}}. Válido hasta el {{4}}. Mira tu regalo y agenda aquí: {{5}}"
 export const TEMPLATE_GIFT = process.env.WA_TEMPLATE_REGALO ?? "regalo";
 
 /** Envía la gift card por WhatsApp a quien la recibe. Devuelve true si se envió. */

@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { getSettings } from "@/lib/salon";
 import { appUrl, qrDataUrl } from "@/lib/urls";
 import { PrintButton } from "./print-button";
+import { SalonName, Wall } from "@/components/grafiti";
 
 // Cartel con el QR del salón para imprimir y dejar a la vista.
 export default async function SalonQrPage() {
@@ -17,17 +18,16 @@ export default async function SalonQrPage() {
         <p className="text-sm text-arena/80">Imprime este cartel y déjalo a la vista en tu mesa. Las clientas lo escanean con la cámara del celular.</p>
         <PrintButton />
       </div>
-      <section className="card mx-auto flex w-full max-w-md lg:col-span-2 flex-col items-center gap-4 p-10 text-center print:border-0 print:bg-white print:shadow-none">
-        <p className="text-5xl">💅</p>
-        <h1 className="text-3xl font-semibold text-tinta">{settings.salonName}</h1>
-        <p className="text-lg">Escanea y obtén tu tarjeta de fidelidad</p>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={qr} alt="QR del salón" className="w-72" />
-        <p className="text-neutral-600">
-          Tu {settings.loyaltyTarget}ª cita es <strong>gratis</strong>
-        </p>
-        <p className="text-xs text-neutral-500">Sin descargar ninguna app</p>
-      </section>
+      <div className="mx-auto w-full max-w-[380px] lg:col-span-2">
+        <Wall>
+          <SalonName name={settings.salonName} className="mt-2 text-[68px]" />
+          <p className="mt-4 -rotate-2 font-marker text-[22px] text-arena">¡Escanea y junta sellos!</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={qr} alt="QR para registrarte" className="mx-auto mb-3 mt-5 block w-[220px] rotate-2 rounded-2xl bg-white p-2.5 shadow-[6px_6px_0_#cbb994]" />
+          <p className="font-marker text-xl text-beige">{settings.loyaltyTarget}ª cita GRATIS ✦</p>
+          <p className="mt-1 text-[13px] text-arena/70">Sin descargar ninguna app</p>
+        </Wall>
+      </div>
     </>
   );
 }

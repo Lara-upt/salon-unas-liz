@@ -38,6 +38,10 @@ export default async function SettingsPage() {
         <h2 className="mb-3 font-semibold">Salón y programa de lealtad</h2>
         <ActionForm action={saveSettingsAction} submit="Guardar" className="grid gap-3 sm:grid-cols-3">
           <div className="sm:col-span-3">
+            <label className="label" htmlFor="sn">Nombre del salón</label>
+            <input id="sn" name="salonName" defaultValue={settings.salonName} maxLength={60} className="input" required />
+          </div>
+          <div className="sm:col-span-3">
             <label className="label" htmlFor="wa">WhatsApp del salón (10 dígitos)</label>
             <input id="wa" name="whatsappPhone" inputMode="tel" defaultValue={settings.whatsappPhone?.slice(2) ?? ""} className="input" placeholder="81 1234 5678" />
             <p className="mt-1 text-xs text-neutral-600">Las clientas verán un botón “Escríbenos por WhatsApp” en su tarjeta, en el registro y en las gift cards.</p>

@@ -10,7 +10,7 @@ import { isOwner } from "@/lib/auth";
 import { loyaltyRewardAvailable } from "@/lib/rules";
 import { getClientByToken, getClientSummary } from "@/lib/salon";
 
-export const metadata: Metadata = { title: "Mi tarjeta · Uñas Liz", robots: { index: false } };
+export const metadata: Metadata = { title: "Mi tarjeta · Gossip with Nails", robots: { index: false } };
 
 // Página pública de la clienta: se abre desde el link o el QR, sin app.
 export default async function CardPage({ params, searchParams }: PageProps<"/tarjeta/[token]">) {

@@ -182,13 +182,15 @@ export async function saveSettingsAction(_: FormState, form: FormData): Promise<
     return { error: "Revisa los valores." };
   }
   const { normalizePhone } = await import("@/lib/rules");
+  const salonName = String(form.get("salonName") ?? "").trim().slice(0, 60);
+  if (!salonName) return { error: "Escribe el nombre del salón." };
   const rawPhone = String(form.get("whatsappPhone") ?? "").trim();
   const whatsappPhone = rawPhone ? normalizePhone(rawPhone) : null;
   if (whatsappPhone && whatsappPhone.length !== 12) return { error: "El WhatsApp del salón debe tener 10 dígitos." };
   must(
     await db()
       .from("settings")
-      .update({ cashback_percent: percent, cashback_expiry_months: months, loyalty_target: target, whatsapp_phone: whatsappPhone })
+      .update({ salon_name: salonName, cashback_percent: percent, cashback_expiry_months: months, loyalty_target: target, whatsapp_phone: whatsappPhone })
       .eq("id", 1),
   );
   // Aparte, para no romper el guardado si aún no se corre el SQL de la tarjeta de manicura.

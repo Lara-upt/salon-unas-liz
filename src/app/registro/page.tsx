@@ -7,7 +7,7 @@ import { ContactSalon } from "@/components/contact-salon";
 import { getSettings } from "@/lib/salon";
 import { RegistroForm } from "./registro-form";
 
-export const metadata: Metadata = { title: "Mi tarjeta · Uñas Liz" };
+export const metadata: Metadata = { title: "Mi tarjeta · Gossip with Nails" };
 
 // Página que abre el QR impreso del salón.
 export default async function RegistroPage() {
