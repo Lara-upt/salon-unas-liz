@@ -367,6 +367,20 @@ export async function stampCard(clientId: string, kind: StampKind, appointmentId
   return data as { free: boolean; stamps: number; target: number };
 }
 
+export type StampEvent = { id: string; kind: StampKind; action: "stamp" | "redeem"; stamps_after: number; created_at: string };
+
+/** Historial de sellos y canjes de una clienta, lo más reciente primero. Si falta el SQL, regresa vacío. */
+export async function stampHistory(clientId: string, limit = 50): Promise<StampEvent[]> {
+  const { data, error } = await db()
+    .from("stamp_events")
+    .select("id, kind, action, stamps_after, created_at")
+    .eq("client_id", clientId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) return [];
+  return (data ?? []) as StampEvent[];
+}
+
 /** Cuántos avisos hay en Notificaciones: nuevas por QR (14 días), cumpleaños del mes y mantenimiento. */
 export async function notificationCount(now = new Date()): Promise<number> {
   const { zonedParts } = await import("./time");

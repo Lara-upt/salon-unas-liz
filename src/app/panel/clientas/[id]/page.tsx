@@ -4,7 +4,7 @@ export const instant = false;
 import { notFound } from "next/navigation";
 import { Stamps } from "@/components/stamps";
 import { formatBirthday, formatMoney } from "@/lib/rules";
-import { getClient, getClientSummary } from "@/lib/salon";
+import { getClient, getClientSummary, stampHistory } from "@/lib/salon";
 import { cardUrl } from "@/lib/urls";
 import { NoticeButton } from "@/components/notice-button";
 import { birthdayMessage, welcomeMessage } from "@/lib/messages";
@@ -16,7 +16,7 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
   const { id } = await params;
   const client = await getClient(id);
   if (!client) notFound();
-  const summary = await getClientSummary(client);
+  const [summary, history] = await Promise.all([getClientSummary(client), stampHistory(client.id)]);
   const { settings } = summary;
   const url = cardUrl(client.card_token);
   const cards = [
@@ -88,6 +88,32 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
           )}
         </div>
         <a className="text-sm text-tinta underline" href={url} target="_blank" rel="noreferrer">Ver como la clienta</a>
+      </section>
+
+      <section className="card lg:col-span-2">
+        <h2 className="mb-3 font-semibold">Historial de sellos y canjes</h2>
+        {history.length === 0 ? (
+          <p className="text-sm text-neutral-600">Todavía no hay sellos anotados.</p>
+        ) : (
+          <ul className="divide-y divide-beige/40 text-sm">
+            {history.map((e) => {
+              const card = e.kind === "manicure" ? "manicura" : "pedicura";
+              const target = e.kind === "manicure" ? settings.manicureTarget : settings.pedicureTarget;
+              return (
+                <li key={e.id} className="flex flex-wrap justify-between gap-2 py-2">
+                  <span>
+                    {new Date(e.created_at).toLocaleString("es-MX", { timeZone: settings.timezone, dateStyle: "medium", timeStyle: "short" })}
+                    {" · "}
+                    {e.action === "redeem" ? <strong>Canjeó {card} gratis</strong> : <>Sello de {card}</>}
+                  </span>
+                  <span className="text-neutral-600">
+                    {e.action === "redeem" ? "La tarjeta empezó de nuevo" : `Quedó en ${e.stamps_after} de ${target - 1}`}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
 
       <section className="card lg:col-span-2">

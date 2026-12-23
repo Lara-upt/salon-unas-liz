@@ -159,5 +159,19 @@ describe("tarjetas de manicura y pedicura", () => {
     const c = await pg.query<{ manicure_stamps: number; pedicure_stamps: number }>("select manicure_stamps, pedicure_stamps from clients where id = $1", [id]);
     expect(c.rows[0]).toEqual({ manicure_stamps: 1, pedicure_stamps: 2 });
     await expect(pg.query("select stamp_card($1, 'otra')", [id])).rejects.toThrow();
+    const h = await pg.query<{ kind: string; action: string }>("select kind, action from stamp_events where client_id = $1", [id]);
+    expect(h.rows).toHaveLength(3);
+  });
+
+  it("anota los canjes en el historial", async () => {
+    const r = await pg.query<{ id: string }>("insert into clients (name, phone) values ('Hist', '528100000003') returning id");
+    const id = r.rows[0].id;
+    for (let i = 0; i < 6; i++) await pg.query("select stamp_card($1, 'manicure')", [id]);
+    const h = await pg.query<{ action: string; stamps_after: number }>(
+      "select action, stamps_after from stamp_events where client_id = $1 order by created_at, stamps_after",
+      [id],
+    );
+    expect(h.rows.filter((e) => e.action === "stamp")).toHaveLength(5);
+    expect(h.rows.filter((e) => e.action === "redeem")).toEqual([{ action: "redeem", stamps_after: 0 }]);
   });
 });
