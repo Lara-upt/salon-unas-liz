@@ -1,4 +1,4 @@
-// Mensajes de WhatsApp listos para enviar con un botón (wa.me), sin costo.
+// Mensajes de WhatsApp listos para enviar con un botón (api.whatsapp.com), sin costo.
 // Funciones puras: reciben los datos y devuelven el texto.
 // Los mensajes van cortos: los detalles (sellos, regalo, vigencia) vienen en la imagen del link.
 
@@ -68,7 +68,10 @@ export function giftMessage(p: { recipient: string; buyer: string; salon: string
   ].join("\n");
 }
 
-/** Link de WhatsApp que abre el chat con el mensaje escrito. */
+/**
+ * Link de WhatsApp que abre el chat con el mensaje escrito.
+ * Usa api.whatsapp.com/send y no wa.me: la redirección de wa.me rompe los emojis (salen como "�").
+ */
 export function waLink(phone: string, text: string) {
-  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`;
 }

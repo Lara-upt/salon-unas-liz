@@ -22,6 +22,6 @@ describe("mensajes de WhatsApp", () => {
   });
   it("cumpleaños y link", () => {
     expect(birthdayMessage({ name: "Ana", salon: "S" })).toContain("Feliz cumpleaños, Ana");
-    expect(waLink("528112345678", "hola mundo")).toBe("https://wa.me/528112345678?text=hola%20mundo");
+    expect(waLink("528112345678", "hola mundo 💅")).toBe("https://api.whatsapp.com/send?phone=528112345678&text=hola%20mundo%20%F0%9F%92%85");
   });
 });
