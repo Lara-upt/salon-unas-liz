@@ -10,7 +10,7 @@ export const contentType = "image/png";
 
 const GRAFITI = join(process.cwd(), "src/app/fonts/SedgwickAveDisplay.ttf");
 const MARKER = join(process.cwd(), "src/app/fonts/PermanentMarker.ttf");
-const REGALO = join(process.cwd(), "public/ilustraciones/regalo.svg");
+const svg = (n: string): Promise<string> => readFile(join(process.cwd(), `public/ilustraciones/${n}.svg`)).then((b) => `data:image/svg+xml;base64,${b.toString("base64")}`);
 
 const DRIP =
   "data:image/svg+xml;base64," +
@@ -20,12 +20,12 @@ const DRIP =
 
 export default async function Image({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const [client, settings, grafiti, marker, regalo] = await Promise.all([
+  const [client, settings, grafiti, marker, esmalte] = await Promise.all([
     getClientByToken(token),
     getSettings(),
     readFile(GRAFITI),
     readFile(MARKER),
-    readFile(REGALO).then((b) => `data:image/svg+xml;base64,${b.toString("base64")}`),
+    svg("esmalte"),
   ]);
   const hello = client ? `¡Hola ${client.name.split(" ")[0]}!` : "¡Hola!";
 
@@ -61,8 +61,15 @@ export default async function Image({ params }: { params: Promise<{ token: strin
               flexShrink: 0,
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={regalo} width={230} height={230} alt="" />
+            <div style={{ display: "flex", flexWrap: "wrap", width: 270, gap: 18, justifyContent: "center" }}>
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 76, height: 76, borderRadius: 999,
+                  background: i < 4 ? "#e6dac2" : "transparent", border: i < 4 ? "4px solid #121212" : "4px dashed #9c7f4f" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {i < 4 ? <img src={esmalte} width={64} height={64} alt="" /> : i === 5 ? <div style={{ fontFamily: "Marker", fontSize: 16, color: "#9c7f4f" }}>GRATIS</div> : null}
+                </div>
+              ))}
+            </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
             <div style={{ fontFamily: "Marker", fontSize: 44, color: "#ece4d4", transform: "rotate(-2deg)" }}>{hello}</div>
