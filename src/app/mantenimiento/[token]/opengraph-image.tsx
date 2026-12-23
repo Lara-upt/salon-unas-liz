@@ -26,7 +26,7 @@ export default async function Image({ params }: { params: Promise<{ token: strin
     readFile(MARKER),
   ]);
   const name = client ? client.name.split(" ")[0] : "";
-  const hello = `¡Hola ${name}!`;
+  const hello = name ? `¡Hola ${name}!` : "¡Hola!";
 
   return new ImageResponse(
     (
