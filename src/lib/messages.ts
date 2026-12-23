@@ -1,5 +1,6 @@
 // Mensajes de WhatsApp listos para enviar con un botón (wa.me), sin costo.
 // Funciones puras: reciben los datos y devuelven el texto.
+// Los mensajes van cortos: los detalles (sellos, regalo, vigencia) vienen en la imagen del link.
 
 const first = (name: string) => name.trim().split(/\s+/)[0];
 
@@ -9,11 +10,6 @@ export function welcomeMessage(p: { name: string; salon: string; cardUrl: string
     ``,
     `Bienvenida a *${p.salon}*. Ya tienes tus tarjetas de fidelidad 💖`,
     ``,
-    `💅 Tarjeta de fidelidad en manicura`,
-    `🌸 Tarjeta de fidelidad en pedicura`,
-    `🎁 Cada visita suma un sello y tu ${p.loyaltyTarget}ª es *GRATIS*`,
-    ``,
-    `Aquí puedes ver tus sellos cuando quieras 👇`,
     p.cardUrl,
     ``,
     `¡Gracias por consentirte con nosotras! 💕`,
@@ -41,13 +37,9 @@ export function maintenanceMessage(p: { name: string; salon: string; service: st
     ``,
     `Ya pasaron ${p.days} días desde tu ${p.service.toLowerCase()} y es momento del *mantenimiento* para que tus uñas sigan perfectas 💖`,
     ``,
-    p.stampsLeft > 0
-      ? `🌸 Te ${p.stampsLeft === 1 ? "falta solo 1 sello" : `faltan ${p.stampsLeft} sellos`} para tu manicura GRATIS 🎁`
-      : `🎁 ¡Tu próxima manicura es GRATIS!`,
-    ``,
     `Respóndeme con el día y la hora que te acomoden y te aparto tu lugar 📅`,
     ``,
-    `Tu tarjeta 👉 ${p.cardUrl}`,
+    p.cardUrl,
   ].join("\n");
 }
 
@@ -70,11 +62,6 @@ export function giftMessage(p: { recipient: string; buyer: string; salon: string
     ``,
     `*${p.buyer}* te regaló un momento para consentirte en *${p.salon}* 💅💖`,
     ``,
-    `🌸 Tu regalo: *${p.description}*`,
-    `📅 Válido hasta el ${p.until}`,
-    ...(p.note ? [``, `💌 "${p.note}"`] : []),
-    ``,
-    `Mira tu regalo aquí 👇`,
     p.giftUrl,
     ``,
     `Escríbenos para agendar tu cita. ¡Te esperamos! 💕`,
