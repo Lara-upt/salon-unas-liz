@@ -51,13 +51,14 @@ export function maintenanceMessage(p: { name: string; salon: string; service: st
   ].join("\n");
 }
 
-export function birthdayMessage(p: { name: string; salon: string }) {
+export function birthdayMessage(p: { name: string; salon: string; url?: string }) {
   return [
     `🎉🎂 ¡Feliz cumpleaños, ${first(p.name)}! 🎂🎉`,
     ``,
     `Todo el equipo de *${p.salon}* te desea un día lleno de amor, risas y mucho brillo ✨💖`,
     ``,
     `Gracias por dejarnos consentirte. Ven a celebrar con unas uñas preciosas 💅🌸`,
+    ...(p.url ? [``, `Tu tarjeta 👉 ${p.url}`] : []),
     ``,
     `¡Te queremos! 💕`,
   ].join("\n");

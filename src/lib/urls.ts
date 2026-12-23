@@ -10,6 +10,8 @@ export function appUrl(path: string): string {
 
 // "?v=" cambia cuando cambia la imagen de vista previa, para que WhatsApp no use la que ya tenía guardada.
 export const cardUrl = (token: string) => appUrl(`/tarjeta/${token}?v=2`);
+export const birthdayUrl = (token: string) => appUrl(`/cumple/${token}`);
+export const maintenanceUrl = (token: string) => appUrl(`/mantenimiento/${token}`);
 export const giftUrl = (code: string) => appUrl(`/regalo/${code}`);
 
 export function qrDataUrl(text: string): Promise<string> {

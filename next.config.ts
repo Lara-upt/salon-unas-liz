@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   // Archivos que la imagen del regalo lee del disco.
   outputFileTracingIncludes: {
     "/regalo/[code]/opengraph-image": ["./src/app/fonts/*.ttf", "./public/ilustraciones/regalo.svg"],
+    "/cumple/[token]/opengraph-image": ["./src/app/fonts/*.ttf"],
+    "/mantenimiento/[token]/opengraph-image": ["./src/app/fonts/*.ttf"],
     "/tarjeta/[token]/opengraph-image": ["./src/app/fonts/*.ttf", "./public/ilustraciones/esmalte.svg"],
   },
   async headers() {

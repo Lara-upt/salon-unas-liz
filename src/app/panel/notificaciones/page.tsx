@@ -7,7 +7,7 @@ import { formatBirthday } from "@/lib/rules";
 import { NoticeButton } from "@/components/notice-button";
 import { birthdayMessage, maintenanceMessage, welcomeMessage } from "@/lib/messages";
 import { birthdaysInMonth, getSettings, maintenanceDue, recentQrSignups } from "@/lib/salon";
-import { cardUrl } from "@/lib/urls";
+import { birthdayUrl, cardUrl, maintenanceUrl } from "@/lib/urls";
 import { localDateKey, zonedParts } from "@/lib/time";
 
 function Count({ n }: { n: number }) {
@@ -74,7 +74,7 @@ export default async function NotificationsPage() {
                   {c.birthday!.slice(5) === todayMd && <span className="ml-1 font-semibold text-bosque">· ¡hoy!</span>}
                   <span className="block text-neutral-600">{formatBirthday(c.birthday!)}</span>
                 </Link>
-                <NoticeButton small kind="birthday" clientId={c.id} phone={c.phone} text={birthdayMessage({ name: c.name, salon })}>
+                <NoticeButton small kind="birthday" clientId={c.id} phone={c.phone} text={birthdayMessage({ name: c.name, salon, url: birthdayUrl(c.card_token) })}>
                   Felicitar
                 </NoticeButton>
               </li>
@@ -106,7 +106,7 @@ export default async function NotificationsPage() {
                     salon,
                     service: d.service,
                     days: d.daysSince,
-                    cardUrl: cardUrl(d.client.card_token),
+                    cardUrl: maintenanceUrl(d.client.card_token),
                     stampsLeft: Math.max(settings.manicureTarget - 1 - (d.client.manicure_stamps ?? 0), 0),
                   })}
                 >

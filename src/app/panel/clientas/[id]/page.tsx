@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Stamps } from "@/components/stamps";
 import { formatBirthday, formatMoney } from "@/lib/rules";
 import { getClient, getClientSummary, stampHistory } from "@/lib/salon";
-import { cardUrl } from "@/lib/urls";
+import { birthdayUrl, cardUrl } from "@/lib/urls";
 import { NoticeButton } from "@/components/notice-button";
 import { birthdayMessage, welcomeMessage } from "@/lib/messages";
 import { VisitForm } from "./visit-form";
@@ -84,7 +84,7 @@ export default async function ClientPage({ params }: PageProps<"/panel/clientas/
             Enviarle su tarjeta
           </NoticeButton>
           {client.birthday && (
-            <NoticeButton kind="birthday" clientId={client.id} phone={client.phone} text={birthdayMessage({ name: client.name, salon: settings.salonName })}>Felicitar</NoticeButton>
+            <NoticeButton kind="birthday" clientId={client.id} phone={client.phone} text={birthdayMessage({ name: client.name, salon: settings.salonName, url: birthdayUrl(client.card_token) })}>Felicitar</NoticeButton>
           )}
         </div>
         <a className="text-sm text-tinta underline" href={url} target="_blank" rel="noreferrer">Ver como la clienta</a>
